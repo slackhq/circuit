@@ -32,7 +32,7 @@ See the [docs](https://slackhq.github.io/circuit/circuitx/adaptive/).
 
 ### Changed
 
-- Update to Kotlin `2.5.0-RC`.
+- Update to Kotlin `2.5.0-RC2`.
 
 ### Fixed
 

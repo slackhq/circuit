@@ -78,7 +78,7 @@ import kotlin.test.Test
 @OptIn(
   ExperimentalTestApi::class,
   ExperimentalCircuitApi::class,
-  )
+)
 class PaneNavDecorationTest {
   private data object Root : Screen
 

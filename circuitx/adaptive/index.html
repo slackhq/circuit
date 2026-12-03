@@ -1,0 +1,3055 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A Compose-driven architecture for Android apps">
+      
+      
+        <meta name="author" content="Slack">
+      
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../android/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../images/slack_logo_small.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>Adaptive - Circuit</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lato:300,300i,400,400i,700,700i%7CFira+Code:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Lato";--md-code-font:"Fira Code"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#setup" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Circuit" class="md-header__button md-logo" aria-label="Circuit" data-md-component="logo">
+      
+  <img src="../../images/slack_logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Circuit
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Adaptive
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="yellow"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="yellow"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/slackhq/circuit" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Circuit
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/tutorial/" class="md-tabs__link">
+          
+  
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../docs/screen/" class="md-tabs__link">
+          
+  
+  
+  Docs
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  CircuitX
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../changelog/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Change Log
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../contributing/" class="md-tabs__link">
+          
+  
+  
+  Contributing
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../api/0.x/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  API ⏏
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Circuit" class="md-nav__button md-logo" aria-label="Circuit" data-md-component="logo">
+      
+  <img src="../../images/slack_logo.png" alt="logo">
+
+    </a>
+    Circuit
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/slackhq/circuit" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Circuit
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/tutorial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setting up Circuit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/states-and-events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    States and Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../recipes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recipes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docs
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Docs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/screen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Screen
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Presenter
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Presenter
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/presenter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/presenter-patterns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scaling Presenters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ui
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/circuit-content/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CircuitContent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/factories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Factories
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Navigation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Navigation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/navigation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/navigation-persistence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saving navigation state
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/navigation-navstack-migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NavStack migration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/overlays/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overlays
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_8" id="__nav_3_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shared Elements
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Shared Elements
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/shared-elements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/shared-elements-tutorial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/code-gen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code Generation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/interop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CircuitX
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    CircuitX
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adaptive
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adaptive
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Setup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#navigation-rails-and-bars" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Navigation rails and bars
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Navigation rails and bars">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tabs-and-saved-back-stacks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tabs and saved back stacks
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#floating-toolbars" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Floating toolbars
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Floating toolbars">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#navigation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Navigation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#screen-actions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Screen actions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pane-strategy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pane strategy
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Pane strategy">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pane-count-and-sizes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pane count and sizes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pane-widths" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pane widths
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#resizing-panes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resizing panes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#three-panes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Three panes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Roles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#empty-end-pane" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Empty end pane
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Empty end pane">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#lists-above-the-root" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lists above the root
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pane-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pane state
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#selected-item" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Selected item
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#replacing-the-detail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Replacing the detail
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Replacing the detail">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pane-transitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pane transitions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#column-counts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Column counts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#writing-your-own-pane-decoration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Writing your own pane decoration
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../android/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Android
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../effects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Effects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gesture-navigation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gesture Navigation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../navigation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Navigation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../overlays/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overlays
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../subcircuit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SubCircuit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Change Log
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contributing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../code-of-conduct/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code of Conduct
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://github.com/slackhq/circuit/discussions" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Discussions ⏏
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/0.x/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API ⏏
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Setup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#navigation-rails-and-bars" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Navigation rails and bars
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Navigation rails and bars">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tabs-and-saved-back-stacks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tabs and saved back stacks
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#floating-toolbars" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Floating toolbars
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Floating toolbars">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#navigation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Navigation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#screen-actions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Screen actions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pane-strategy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pane strategy
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Pane strategy">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pane-count-and-sizes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pane count and sizes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pane-widths" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pane widths
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#resizing-panes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resizing panes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#three-panes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Three panes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Roles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#empty-end-pane" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Empty end pane
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Empty end pane">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#lists-above-the-root" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lists above the root
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pane-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pane state
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#selected-item" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Selected item
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#replacing-the-detail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Replacing the detail
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Replacing the detail">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pane-transitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pane transitions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#column-counts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Column counts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#writing-your-own-pane-decoration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Writing your own pane decoration
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/slackhq/circuit/edit/main/docs/circuitx/adaptive.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+    
+      
+    
+    <a href="https://github.com/slackhq/circuit/raw/main/docs/circuitx/adaptive.md" title="View source of this page" class="md-content__button md-icon">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"/></svg>
+    </a>
+  
+
+
+  <h1>Adaptive</h1>
+
+<p>CircuitX provides a <code>NavDecoration</code> that shows one back stack as one, two, or three panes, based on
+the window size. A list stays on screen and its detail opens beside it on tablets, open foldables,
+and desktop windows.</p>
+<div class="highlight"><pre><span></span><code><span class="n">dependencies</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">implementation</span><span class="p">(</span><span class="s">&quot;com.slack.circuit:circuitx-adaptive:&lt;version&gt;&quot;</span><span class="p">)</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>The back stack is the only navigation state. A fold, unfold, or rotation changes how the stack
+renders, so screens keep their state.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>These APIs are experimental and need an opt-in to <code>ExperimentalCircuitAdaptiveApi</code>.</p>
+</div>
+<h2 id="setup">Setup<a class="headerlink" href="#setup" title="Permanent link">&para;</a></h2>
+<p>Create the pane navigation and pass its parts to <code>NavigableCircuitContent</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">panes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rememberPaneNavigation</span><span class="p">(</span><span class="n">navigator</span><span class="p">)</span>
+<span class="n">NavigableCircuitContent</span><span class="p">(</span><span class="n">panes</span><span class="p">.</span><span class="na">navigator</span><span class="p">,</span><span class="w"> </span><span class="n">backStack</span><span class="p">,</span><span class="w"> </span><span class="n">decoration</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">panes</span><span class="p">.</span><span class="na">decoration</span><span class="p">)</span>
+</code></pre></div>
+<p><code>rememberPaneNavigation</code> wraps the default decoration of your <code>Circuit</code> in a <code>PaneNavDecoration</code>.
+It also adds a <code>PaneReplaceInterceptor</code> to the navigator. Both share <code>panes.host</code>, a <code>PaneHost</code>.</p>
+<p>The result also destructures into the navigator, the decoration, and the host, in that order. Leave
+out the host when you do not need it.</p>
+<div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="p">(</span><span class="nv">paneNavigator</span><span class="p">,</span><span class="w"> </span><span class="nv">decoration</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rememberPaneNavigation</span><span class="p">(</span><span class="n">navigator</span><span class="p">)</span>
+<span class="n">NavigableCircuitContent</span><span class="p">(</span><span class="n">paneNavigator</span><span class="p">,</span><span class="w"> </span><span class="n">backStack</span><span class="p">,</span><span class="w"> </span><span class="n">decoration</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">decoration</span><span class="p">)</span>
+</code></pre></div>
+<p>To wrap another decoration, pass it as the <code>delegate</code>. Remember the values that you pass, because
+each one is a key of the result.</p>
+<div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">panes</span><span class="w"> </span><span class="o">=</span>
+<span class="w">  </span><span class="n">rememberPaneNavigation</span><span class="p">(</span>
+<span class="w">    </span><span class="n">navigator</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">navigator</span><span class="p">,</span>
+<span class="w">    </span><span class="n">delegate</span><span class="w"> </span><span class="o">=</span>
+<span class="w">      </span><span class="n">remember</span><span class="p">(</span><span class="n">circuit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">AnimatedNavDecoration</span><span class="p">(</span>
+<span class="w">          </span><span class="n">animatedScreenTransforms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">circuit</span><span class="p">.</span><span class="na">animatedScreenTransforms</span><span class="p">,</span>
+<span class="w">          </span><span class="n">decoratorFactory</span><span class="w"> </span><span class="o">=</span>
+<span class="w">            </span><span class="n">PaneAnimatedNavDecoratorFactory</span><span class="p">(</span><span class="n">GestureNavigationDecorationFactory</span><span class="p">()),</span>
+<span class="w">        </span><span class="p">)</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">  </span><span class="p">)</span>
+</code></pre></div>
+<p><code>PaneAnimatedNavDecoratorFactory</code> adds the <a href="#pane-transitions">pane transitions</a>. The default
+<code>delegate</code> already has it.</p>
+<p>An app with its own intercepting navigator can create the parts itself.</p>
+<div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">host</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">remember</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">PaneHost</span><span class="p">()</span><span class="w"> </span><span class="p">}</span>
+<span class="kd">val</span><span class="w"> </span><span class="nv">decoration</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">remember</span><span class="p">(</span><span class="n">host</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">PaneNavDecoration</span><span class="p">(</span><span class="n">strategy</span><span class="p">,</span><span class="w"> </span><span class="n">delegate</span><span class="p">,</span><span class="w"> </span><span class="n">host</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+<span class="kd">val</span><span class="w"> </span><span class="nv">paneNavigator</span><span class="w"> </span><span class="o">=</span>
+<span class="w">  </span><span class="n">rememberInterceptingNavigator</span><span class="p">(</span>
+<span class="w">    </span><span class="n">navigator</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">navigator</span><span class="p">,</span>
+<span class="w">    </span><span class="n">interceptors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">remember</span><span class="p">(</span><span class="n">host</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">listOf</span><span class="p">(</span><span class="n">PaneReplaceInterceptor</span><span class="p">(</span><span class="n">host</span><span class="p">),</span><span class="w"> </span><span class="n">myInterceptor</span><span class="p">)</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">)</span>
+<span class="n">NavigableCircuitContent</span><span class="p">(</span><span class="n">paneNavigator</span><span class="p">,</span><span class="w"> </span><span class="n">backStack</span><span class="p">,</span><span class="w"> </span><span class="n">decoration</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">decoration</span><span class="p">)</span>
+</code></pre></div>
+<p>Then mark the screens that open beside the screen below them.</p>
+<div class="highlight"><pre><span></span><code><span class="kd">data</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">PetDetailScreen</span><span class="p">(</span><span class="kd">val</span><span class="w"> </span><span class="nv">id</span><span class="p">:</span><span class="w"> </span><span class="kt">Long</span><span class="p">)</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">PaneScreen</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">override</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">paneStyle</span>
+<span class="w">    </span><span class="k">get</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">PaneStyle</span><span class="p">.</span><span class="na">ListDetail</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>On a wide window, the start pane shows the list. The end pane passes the detail, and every screen
+above it, to the wrapped decoration. Transitions and back gestures apply to the end pane only.</p>
+<div class="highlight"><pre><span></span><code>Narrow window             Wide window
++-----------+             +-----------+---------------------+
+|           |             |           |                     |
+|  Detail   |             |   List    |       Detail        |
+|  (top of  |             |           |                     |
+|   stack)  |             |           |                     |
++-----------+             +-----------+---------------------+
+</code></pre></div>
+<h2 id="navigation-rails-and-bars">Navigation rails and bars<a class="headerlink" href="#navigation-rails-and-bars" title="Permanent link">&para;</a></h2>
+<p>Put app-wide navigation, like a navigation rail, outside <code>NavigableCircuitContent</code>. Material&rsquo;s
+<code>NavigationSuiteScaffold</code> does this. The panes then share the width beside the rail.</p>
+<p>The decoration is then smaller than the window, and the default <code>window</code> function reads the size of
+the decoration. A rail can take a window below the width that splits. Pass the size of the whole
+window to keep the split:</p>
+<div class="highlight"><pre><span></span><code><span class="n">rememberPaneNavigation</span><span class="p">(</span>
+<span class="w">  </span><span class="n">navigator</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">navigator</span><span class="p">,</span>
+<span class="w">  </span><span class="n">window</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="o">-&gt;</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">windowSize</span><span class="w"> </span><span class="o">=</span>
+<span class="w">      </span><span class="n">with</span><span class="p">(</span><span class="n">LocalDensity</span><span class="p">.</span><span class="na">current</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">LocalWindowInfo</span><span class="p">.</span><span class="na">current</span><span class="p">.</span><span class="na">containerSize</span><span class="p">.</span><span class="na">toSize</span><span class="p">().</span><span class="na">toDpSize</span><span class="p">()</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="n">rememberPaneWindow</span><span class="p">(</span><span class="n">size</span><span class="p">,</span><span class="w"> </span><span class="n">windowSize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">windowSize</span><span class="p">)</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="p">)</span>
+</code></pre></div>
+<p>If the rail pads itself for a window inset, like a display cutout, consume that inset for the
+content beside it with <code>Modifier.consumeWindowInsets</code>. The panes add only the insets that no
+parent consumed.</p>
+<p>If a screen inside the stack draws the rail, that screen is the start pane and holds two sized parts.
+Let it size itself, as <a href="#pane-widths">Pane widths</a> describes.</p>
+<h3 id="tabs-and-saved-back-stacks">Tabs and saved back stacks<a class="headerlink" href="#tabs-and-saved-back-stacks" title="Permanent link">&para;</a></h3>
+<p>A tab switch is a <code>resetRoot</code> on the navigator that the panes render. Use
+<code>StateOptions.SaveAndRestore</code>, so each tab keeps its own stack.</p>
+<div class="highlight"><pre><span></span><code><span class="n">NavigationRailItem</span><span class="p">(</span>
+<span class="w">  </span><span class="n">selected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tab</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">selectedTab</span><span class="p">,</span>
+<span class="w">  </span><span class="n">onClick</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">paneNavigator</span><span class="p">.</span><span class="na">resetRoot</span><span class="p">(</span><span class="n">tab</span><span class="p">.</span><span class="na">screen</span><span class="p">,</span><span class="w"> </span><span class="n">StateOptions</span><span class="p">.</span><span class="na">SaveAndRestore</span><span class="p">)</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="n">icon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* ... */</span><span class="w"> </span><span class="p">},</span>
+<span class="p">)</span>
+</code></pre></div>
+<p>The open detail is part of the stack, so it is saved with its tab. If the user opens a pet, goes
+to another tab, and comes back, the stack is again <code>PetDetail, PetList</code>, and the panes show the
+same pet beside the list. No other state holds the selection.</p>
+<p><code>PaneReplaceInterceptor</code> changes <code>goTo</code> only. A <code>resetRoot</code> passes through it.</p>
+<p>The root of each tab takes the start pane. A tab whose root is not a list has two options.</p>
+<ul>
+<li>To keep it at full width, set <code>panes.host.placeholder = PaneHost.NoPlaceholder</code> in the click, or use no
+  placeholder in the strategy.</li>
+<li>To keep it out of the panes, pass <code>rootIsList = false</code> and mark each list. See
+  <a href="#lists-above-the-root">Lists above the root</a>.</li>
+</ul>
+<p>Set a tab&rsquo;s placeholder in the same click as the <code>resetRoot</code>, as <a href="#empty-end-pane">Empty end pane</a>
+describes.</p>
+<h2 id="floating-toolbars">Floating toolbars<a class="headerlink" href="#floating-toolbars" title="Permanent link">&para;</a></h2>
+<p>A floating toolbar draws over content, like Material&rsquo;s <code>HorizontalFloatingToolbar</code> or a floating
+tab bar on iOS. It can hold the app&rsquo;s navigation or the actions of one screen.</p>
+<h3 id="navigation">Navigation<a class="headerlink" href="#navigation" title="Permanent link">&para;</a></h3>
+<p>Pass a <code>paneContainer</code> for a toolbar that stays while the screens in a pane change. The decoration
+calls it for each pane, in the bounds of that pane. This toolbar holds the tabs. It floats over the
+start pane, where the root of each tab renders.</p>
+<div class="highlight"><pre><span></span><code><span class="n">rememberPaneNavigation</span><span class="p">(</span>
+<span class="w">  </span><span class="n">navigator</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">navigator</span><span class="p">,</span>
+<span class="w">  </span><span class="n">paneContainer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">position</span><span class="p">,</span><span class="w"> </span><span class="n">content</span><span class="w"> </span><span class="o">-&gt;</span>
+<span class="w">    </span><span class="c1">// The root of the stack is the selected tab</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">selected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">backStack</span><span class="p">.</span><span class="na">rootRecord</span><span class="o">?.</span><span class="na">screen</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">atTabRoot</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">backStack</span><span class="p">.</span><span class="na">topRecord</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">backStack</span><span class="p">.</span><span class="na">rootRecord</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">showTabs</span><span class="w"> </span><span class="o">=</span>
+<span class="w">      </span><span class="n">position</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">PanePosition</span><span class="p">.</span><span class="na">Start</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">(</span><span class="n">position</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">PanePosition</span><span class="p">.</span><span class="na">Single</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">atTabRoot</span><span class="p">)</span>
+<span class="w">    </span><span class="n">Box</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">content</span><span class="p">()</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">showTabs</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">HorizontalFloatingToolbar</span><span class="p">(</span>
+<span class="w">          </span><span class="n">expanded</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">          </span><span class="n">modifier</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Modifier</span><span class="p">.</span><span class="na">align</span><span class="p">(</span><span class="n">Alignment</span><span class="p">.</span><span class="na">BottomCenter</span><span class="p">).</span><span class="na">offset</span><span class="p">(</span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="n">ScreenOffset</span><span class="p">),</span>
+<span class="w">        </span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">          </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">tab</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">tabs</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">IconToggleButton</span><span class="p">(</span>
+<span class="w">              </span><span class="n">checked</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tab</span><span class="p">.</span><span class="na">screen</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">selected</span><span class="p">,</span>
+<span class="w">              </span><span class="n">onCheckedChange</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">navigator</span><span class="p">.</span><span class="na">resetRoot</span><span class="p">(</span><span class="n">tab</span><span class="p">.</span><span class="na">screen</span><span class="p">,</span><span class="w"> </span><span class="n">StateOptions</span><span class="p">.</span><span class="na">SaveAndRestore</span><span class="p">)</span><span class="w"> </span><span class="p">},</span>
+<span class="w">            </span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">              </span><span class="n">Icon</span><span class="p">(</span><span class="n">tab</span><span class="p">.</span><span class="na">icon</span><span class="p">,</span><span class="w"> </span><span class="n">contentDescription</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tab</span><span class="p">.</span><span class="na">label</span><span class="p">)</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">          </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="p">)</span>
+</code></pre></div>
+<p>In the single layout, the tabs show at the root of a tab and hide when a screen opens over it. In
+a split layout, they stay over the start pane while details open beside it. A tab switch works as
+<a href="#tabs-and-saved-back-stacks">Tabs and saved back stacks</a> describes.</p>
+<p>To center the tabs in the window at every size, draw the toolbar in a <code>Box</code> over
+<code>NavigableCircuitContent</code> and pass no <code>paneContainer</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Position</th>
+<th>Pane</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Single</code></td>
+<td>The whole decoration, while one screen shows</td>
+</tr>
+<tr>
+<td><code>Start</code></td>
+<td>The start pane, also while it has the full width</td>
+</tr>
+<tr>
+<td><code>Middle</code></td>
+<td>The middle pane of three</td>
+</tr>
+<tr>
+<td><code>End</code></td>
+<td>The end pane</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Call <code>content()</code> one time, from the same place for every position. The end pane and the
+  single layout share one container, so its state stays when the window resizes.</li>
+<li>A container gets the nested scroll of its own pane only. A toolbar with a scroll behavior over
+  the list does not hide when the detail scrolls.</li>
+<li>The <code>End</code> container stays composed off screen while nothing shows there. Read
+  <code>LocalPaneState.current.paneCount</code> before you draw chrome for it.</li>
+<li>Content under the toolbar needs bottom padding. Provide it from the container, like with a
+  <code>CompositionLocal</code> that the lists read.</li>
+</ul>
+<h3 id="screen-actions">Screen actions<a class="headerlink" href="#screen-actions" title="Permanent link">&para;</a></h3>
+<p>A screen draws a toolbar for its own actions over its own content. The toolbar is centered in the
+pane of that screen, and it moves with the screen in a transition.</p>
+<div class="highlight"><pre><span></span><code><span class="nd">@Composable</span>
+<span class="kd">fun</span><span class="w"> </span><span class="nf">PetDetail</span><span class="p">(</span><span class="n">state</span><span class="p">:</span><span class="w"> </span><span class="n">PetDetailScreen</span><span class="p">.</span><span class="na">State</span><span class="p">,</span><span class="w"> </span><span class="n">modifier</span><span class="p">:</span><span class="w"> </span><span class="n">Modifier</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Modifier</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">Box</span><span class="p">(</span><span class="n">modifier</span><span class="p">.</span><span class="na">fillMaxSize</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">PetDetailContent</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
+<span class="w">    </span><span class="n">HorizontalFloatingToolbar</span><span class="p">(</span>
+<span class="w">      </span><span class="n">expanded</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">      </span><span class="n">modifier</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Modifier</span><span class="p">.</span><span class="na">align</span><span class="p">(</span><span class="n">Alignment</span><span class="p">.</span><span class="na">BottomCenter</span><span class="p">).</span><span class="na">offset</span><span class="p">(</span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="n">ScreenOffset</span><span class="p">),</span>
+<span class="w">    </span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">IconButton</span><span class="p">(</span><span class="n">onClick</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">state</span><span class="p">.</span><span class="na">eventSink</span><span class="p">(</span><span class="n">Share</span><span class="p">)</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Icon</span><span class="p">(</span><span class="n">Icons</span><span class="p">.</span><span class="na">Default</span><span class="p">.</span><span class="na">Share</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Share&quot;</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>An app can use both. The tabs then float over the start pane, and the actions of the detail float
+over the end pane.</p>
+<h2 id="pane-strategy">Pane strategy<a class="headerlink" href="#pane-strategy" title="Permanent link">&para;</a></h2>
+<p>A <code>PaneStrategy</code> maps the window and the stack to a <code>PaneScene</code>, or to null for the single layout.
+The scene names the records of the start and middle panes and how the panes split. The decoration
+owns the layout, insets, record lifecycle, and animation scopes.</p>
+<p><code>ListDetailPaneStrategy</code> is the built-in strategy.</p>
+<ul>
+<li>It splits a window that has room for two panes and is at least 480dp tall. Change the height with
+  <code>minHeightDp</code>.</li>
+<li>The start pane takes the screen just below the lowest screen with a <code>PaneStyle</code> at the top of the
+  stack.</li>
+<li>A screen with no style that opens from a detail stays in the pane of that detail.</li>
+<li><code>ListDetail</code> gives the start pane a set width. <code>Supporting</code> gives the end pane a set width.</li>
+<li><code>List</code> marks a list that is not the root. See <a href="#lists-above-the-root">Lists above the root</a>.</li>
+<li><code>Extra</code> opens a third pane when the window has room for three. See <a href="#three-panes">Three panes</a>.</li>
+<li>The panes split at a vertical hinge. A window with a hinge shows two panes at most.</li>
+<li>A screen with no style that opens from the start pane&rsquo;s screen fills the window.</li>
+<li><code>FullWindow</code> marks a screen that always fills the window, like a map or a photo viewer.</li>
+</ul>
+<p>The style of a screen decides which pane gets the set width.</p>
+<div class="highlight"><pre><span></span><code>ListDetail: the list is narrow         Supporting: the panel is narrow
++---------+---------------------+      +---------------------+---------+
+|         |                     |      |                     |         |
+|  List   |       Detail        |      |        Main         |  Panel  |
+|         |                     |      |                     |         |
++---------+---------------------+      +---------------------+---------+
+ 360dp     the rest                     the rest              360dp
+
+Extra, on a window with room for three panes
++---------+---------------------+---------+
+|         |                     |         |
+|  List   |       Detail        |  Extra  |
+|         |                     |         |
++---------+---------------------+---------+
+ 412dp     the rest              412dp
+</code></pre></div>
+<p>To keep feature modules free of this artifact, pass a lookup in place of the <code>PaneScreen</code> marker.</p>
+<div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">strategy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rememberListDetailPaneStrategy</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">screen</span><span class="w"> </span><span class="o">-&gt;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">screen</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="n">PetDetailScreen</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">PaneStyle</span><span class="p">.</span><span class="na">ListDetail</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kc">null</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="kd">val</span><span class="w"> </span><span class="nv">panes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rememberPaneNavigation</span><span class="p">(</span><span class="n">navigator</span><span class="p">,</span><span class="w"> </span><span class="n">strategy</span><span class="p">)</span>
+</code></pre></div>
+<p><code>rememberListDetailPaneStrategy</code> takes the parameters of <code>ListDetailPaneStrategy</code> and keeps one
+strategy across recompositions. The strategy is a key of <code>rememberPaneNavigation</code>, so remember a
+strategy that you create with the constructor.</p>
+<p>A custom strategy must return equal scenes for equal inputs. It must not read state that changes
+during measure.</p>
+<h3 id="pane-count-and-sizes">Pane count and sizes<a class="headerlink" href="#pane-count-and-sizes" title="Permanent link">&para;</a></h3>
+<p>A <code>PaneWindow</code> tells the strategy how many panes fit (<code>maxPanes</code>) and how wide a pane is
+(<code>preferredPaneWidth</code>). The default window takes both from Material&rsquo;s pane guidance.</p>
+<table>
+<thead>
+<tr>
+<th>Window width</th>
+<th>Panes</th>
+<th>Pane width</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Below 840dp</td>
+<td>1</td>
+<td></td>
+</tr>
+<tr>
+<td>840dp to 1199dp</td>
+<td>2</td>
+<td>360dp</td>
+</tr>
+<tr>
+<td>1200dp and wider</td>
+<td>3</td>
+<td>412dp</td>
+</tr>
+</tbody>
+</table>
+<p>To use other values, pass a <code>window</code> function to <code>PaneNavDecoration</code>, or pass widths to
+<code>ListDetailPaneStrategy</code>. Each width is a function of the <code>PaneWindow</code>, so it can be a set width
+or a share of the width.</p>
+<div class="highlight"><pre><span></span><code><span class="n">ListDetailPaneStrategy</span><span class="p">(</span>
+<span class="w">  </span><span class="n">listPaneWidth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="m">320.</span><span class="n">dp</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="n">supportingPaneWidth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">(</span><span class="nb">it</span><span class="p">.</span><span class="na">size</span><span class="p">.</span><span class="na">width</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="m">0.33f</span><span class="p">).</span><span class="na">coerceIn</span><span class="p">(</span><span class="m">320.</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="m">400.</span><span class="n">dp</span><span class="p">)</span><span class="w"> </span><span class="p">},</span>
+<span class="p">)</span>
+</code></pre></div>
+<p>This <code>window</code> function splits from 700dp, where Material&rsquo;s guidance still gives one pane. It reads
+the size of the whole window, as <a href="#navigation-rails-and-bars">Navigation rails and bars</a> describes:</p>
+<div class="highlight"><pre><span></span><code><span class="n">window</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="o">-&gt;</span>
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="nv">windowSize</span><span class="w"> </span><span class="o">=</span>
+<span class="w">    </span><span class="n">with</span><span class="p">(</span><span class="n">LocalDensity</span><span class="p">.</span><span class="na">current</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">LocalWindowInfo</span><span class="p">.</span><span class="na">current</span><span class="p">.</span><span class="na">containerSize</span><span class="p">.</span><span class="na">toSize</span><span class="p">().</span><span class="na">toDpSize</span><span class="p">()</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="nv">base</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rememberPaneWindow</span><span class="p">(</span><span class="n">size</span><span class="p">,</span><span class="w"> </span><span class="n">windowSize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">windowSize</span><span class="p">)</span>
+<span class="w">  </span><span class="n">remember</span><span class="p">(</span><span class="n">base</span><span class="p">,</span><span class="w"> </span><span class="n">windowSize</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">minPanes</span><span class="w"> </span><span class="o">=</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">windowSize</span><span class="p">.</span><span class="na">width</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="m">700.</span><span class="n">dp</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="m">2</span>
+<span class="w">      </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="m">1</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="n">PaneWindow</span><span class="p">(</span>
+<span class="w">      </span><span class="n">size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">base</span><span class="p">.</span><span class="na">size</span><span class="p">,</span>
+<span class="w">      </span><span class="n">sizeClass</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">base</span><span class="p">.</span><span class="na">sizeClass</span><span class="p">,</span>
+<span class="w">      </span><span class="n">separatingHinges</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">base</span><span class="p">.</span><span class="na">separatingHinges</span><span class="p">,</span>
+<span class="w">      </span><span class="n">maxPanes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">maxOf</span><span class="p">(</span><span class="n">base</span><span class="p">.</span><span class="na">maxPanes</span><span class="p">,</span><span class="w"> </span><span class="n">minPanes</span><span class="p">),</span>
+<span class="w">      </span><span class="n">preferredPaneWidth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">base</span><span class="p">.</span><span class="na">preferredPaneWidth</span><span class="p">,</span>
+<span class="w">    </span><span class="p">)</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="pane-widths">Pane widths<a class="headerlink" href="#pane-widths" title="Permanent link">&para;</a></h3>
+<p>A scene carries a <code>PaneSplit</code>, which tells the decoration where the start pane ends.</p>
+<table>
+<thead>
+<tr>
+<th>Split</th>
+<th>Start pane width</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Fixed</code></td>
+<td>A width that the strategy chose</td>
+</tr>
+<tr>
+<td><code>EndFixed</code></td>
+<td>The rest, beside an end pane of a set width</td>
+</tr>
+<tr>
+<td><code>Fraction</code></td>
+<td>A fraction of the window</td>
+</tr>
+<tr>
+<td><code>AtHinge</code></td>
+<td>Up to the first hinge, or half the window</td>
+</tr>
+<tr>
+<td><code>PrimaryWraps</code></td>
+<td>The width that the start pane&rsquo;s content asks for</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code>Fixed                          AtHinge                        PrimaryWraps
++-------+---------------+      +-----------+-+-----------+    +--+------+------------+
+|       |               |      |           |h|           |    |  |      |            |
+| Start |      End      |      |   Start   |i|    End    |    |R | List |    End     |
+|       |               |      |           |n|           |    |a |      |            |
+|       |               |      |           |g|           |    |i |      |            |
+|       |               |      |           |e|           |    |l |      |            |
++-------+---------------+      +-----------+-+-----------+    +--+------+------------+
+ width from the strategy        panes end at the hinge         start pane is as wide
+                                                               as its content
+</code></pre></div>
+<p>Use <code>PrimaryWraps</code> when the start pane holds more than one sized part.
+<code>ListDetailPaneStrategy(listPaneSizesItself = true)</code> returns it for <code>ListDetail</code>.</p>
+<p>The decoration then measures the start pane with a minimum width of zero. The screen in that pane
+must choose a width while <code>LocalPaneState.current.primarySizesItself</code> is true. Content that fills
+the maximum width leaves no room beside it. <code>PaneState.preferredPaneWidth</code> is the width for a list.</p>
+<div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">paneState</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">LocalPaneState</span><span class="p">.</span><span class="na">current</span>
+<span class="kd">val</span><span class="w"> </span><span class="nv">sizesItself</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">paneState</span><span class="p">.</span><span class="na">primarySizesItself</span>
+<span class="n">Row</span><span class="p">(</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">sizesItself</span><span class="p">)</span><span class="w"> </span><span class="n">Modifier</span><span class="p">.</span><span class="na">fillMaxHeight</span><span class="p">()</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="n">Modifier</span><span class="p">.</span><span class="na">fillMaxSize</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">NavigationRail</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* ... */</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="n">PetList</span><span class="p">(</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">sizesItself</span><span class="p">)</span><span class="w"> </span><span class="n">Modifier</span><span class="p">.</span><span class="na">width</span><span class="p">(</span><span class="n">paneState</span><span class="p">.</span><span class="na">preferredPaneWidth</span><span class="p">)</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="n">Modifier</span><span class="p">.</span><span class="na">weight</span><span class="p">(</span><span class="m">1f</span><span class="p">)</span>
+<span class="w">  </span><span class="p">)</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="resizing-panes">Resizing panes<a class="headerlink" href="#resizing-panes" title="Permanent link">&para;</a></h3>
+<p>To let the user resize two panes, pass a <code>dragHandle</code>. The decoration places it in the middle of
+the edge between the panes and handles the drag. Your composable only draws the handle.</p>
+<div class="highlight"><pre><span></span><code><span class="n">rememberPaneNavigation</span><span class="p">(</span>
+<span class="w">  </span><span class="n">navigator</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">navigator</span><span class="p">,</span>
+<span class="w">  </span><span class="n">divider</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">VerticalDivider</span><span class="p">()</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="n">dragHandle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">VerticalDragHandle</span><span class="p">()</span><span class="w"> </span><span class="p">},</span>
+<span class="p">)</span>
+</code></pre></div>
+<ul>
+<li>The handle sits over the panes, so keep it small.</li>
+<li>A drag leaves each pane at least 200dp.</li>
+<li>The handle shows for the <code>Fixed</code>, <code>EndFixed</code>, and <code>Fraction</code> splits with two panes. A window
+  with a hinge has no handle, because the panes split at the hinge.</li>
+</ul>
+<p>The decoration stores the result in <code>PaneHost.draggedSplit</code>. Set it to null to return to the split
+of the strategy. It is not saved across process death. To keep it, save it in your app and set it
+again.</p>
+<h3 id="three-panes">Three panes<a class="headerlink" href="#three-panes" title="Permanent link">&para;</a></h3>
+<p>A screen with <code>PaneStyle.Extra</code> holds more content for an open detail, like a profile opened from a
+conversation. When the window has room for three panes, it opens in a third pane:</p>
+<ul>
+<li>The list stays in the start pane.</li>
+<li>The detail moves to a middle pane and keeps its state.</li>
+<li>The extra screen, and every screen above it, goes to the end pane.</li>
+</ul>
+<p>In a smaller window, the extra screen stacks over the detail in the end pane.</p>
+<p>A custom strategy asks for three panes with <code>PaneScene.secondaryKey</code> and <code>endPaneWidth</code>. The
+<code>AtHinge</code> and <code>EndFixed</code> splits show two panes only.</p>
+<h2 id="roles">Roles<a class="headerlink" href="#roles" title="Permanent link">&para;</a></h2>
+<p>Each screen reads <code>LocalPaneRole</code> to learn where it renders.</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Single</code></td>
+<td>The only visible screen, as on phones</td>
+</tr>
+<tr>
+<td><code>Primary</code></td>
+<td>The start pane, also while it has the full width</td>
+</tr>
+<tr>
+<td><code>DetailRoot</code></td>
+<td>The screen opened from the start pane</td>
+</tr>
+<tr>
+<td><code>DetailStacked</code></td>
+<td>A screen above the detail</td>
+</tr>
+<tr>
+<td><code>ExtraRoot</code></td>
+<td>The bottom screen of the third pane</td>
+</tr>
+<tr>
+<td><code>ExtraStacked</code></td>
+<td>A screen above another screen in the third pane</td>
+</tr>
+</tbody>
+</table>
+<p>A screen with the <code>DetailRoot</code> role sits beside the screen that opened it. For a list&rsquo;s detail,
+hide its back arrow there, because the list is already on screen. A supporting panel can show a
+close button instead. Also turn off shared elements between panes. A list beside its detail stays
+visible, so its items have nothing to share.</p>
+<div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">showsBackArrow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">LocalPaneRole</span><span class="p">.</span><span class="na">current</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">PaneRole</span><span class="p">.</span><span class="na">DetailRoot</span>
+<span class="kd">val</span><span class="w"> </span><span class="nv">shareElements</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">LocalPaneRole</span><span class="p">.</span><span class="na">current</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">PaneRole</span><span class="p">.</span><span class="na">Single</span>
+</code></pre></div>
+<h2 id="empty-end-pane">Empty end pane<a class="headerlink" href="#empty-end-pane" title="Permanent link">&para;</a></h2>
+<p>With only the start pane&rsquo;s record on the stack, that record fills the window. This suits a grid
+that opens a panel on a pick. To keep the end pane visible, like for a list beside its detail,
+set a placeholder.</p>
+<div class="highlight"><pre><span></span><code>No placeholder                         With a placeholder
++-------------------------------+      +---------+---------------------+
+|                               |      |         |                     |
+|             Grid              |      |  List   |   &quot;Select a pet&quot;    |
+|                               |      |         |                     |
++-------------------------------+      +---------+---------------------+
+</code></pre></div>
+<p><code>ListDetailPaneStrategy</code> takes a placeholder for all screens. It gets the screen of the start pane.</p>
+<div class="highlight"><pre><span></span><code><span class="n">ListDetailPaneStrategy</span><span class="p">(</span>
+<span class="w">  </span><span class="n">placeholder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">primary</span><span class="w"> </span><span class="o">-&gt;</span>
+<span class="w">    </span><span class="k">when</span><span class="w"> </span><span class="p">(</span><span class="n">primary</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">is</span><span class="w"> </span><span class="n">PetListScreen</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">Text</span><span class="p">(</span><span class="s">&quot;Select a pet&quot;</span><span class="p">)</span>
+<span class="w">      </span><span class="k">else</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">Text</span><span class="p">(</span><span class="s">&quot;Select an item&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">)</span>
+</code></pre></div>
+<p>A screen can also set one through <code>LocalPaneHost</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="n">panes</span><span class="p">.</span><span class="na">host</span><span class="p">.</span><span class="na">placeholder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Text</span><span class="p">(</span><span class="s">&quot;Select a pet&quot;</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>To give one screen the full width when the strategy has a placeholder, set
+<code>PaneHost.NoPlaceholder</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="n">panes</span><span class="p">.</span><span class="na">host</span><span class="p">.</span><span class="na">placeholder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">PaneHost</span><span class="p">.</span><span class="na">NoPlaceholder</span>
+</code></pre></div>
+<p>When a screen opens beside the start pane, the start pane resizes over a few frames and the new
+pane slides in from the end edge. The start pane measures again on each of those frames. To resize
+it in one frame, pass <code>animationSpec = snap()</code> to <code>PaneNavDecoration</code>.</p>
+<h3 id="lists-above-the-root">Lists above the root<a class="headerlink" href="#lists-above-the-root" title="Permanent link">&para;</a></h3>
+<p>A root with no screens above it always takes the start pane, so it can show a placeholder. A list
+that opens over other screens needs <code>PaneStyle.List</code> for the same behavior.</p>
+<div class="highlight"><pre><span></span><code><span class="kd">data</span><span class="w"> </span><span class="kd">object</span><span class="w"> </span><span class="nc">InboxScreen</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">PaneScreen</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">override</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">paneStyle</span>
+<span class="w">    </span><span class="k">get</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">PaneStyle</span><span class="p">.</span><span class="na">List</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>If the root is not always a list, pass <code>rootIsList = false</code> to <code>ListDetailPaneStrategy</code> and mark
+each list.</p>
+<p>A screen that switches content, like a tab host, should set <code>placeholder</code> in the same event. The
+next frame then lays out at the final widths.</p>
+<p><code>placeholder</code> is state. If you set it on each recomposition, set the same lambda instance.</p>
+<h2 id="pane-state">Pane state<a class="headerlink" href="#pane-state" title="Permanent link">&para;</a></h2>
+<p>A screen reads <code>LocalPaneState</code> to learn the layout of the window.</p>
+<ul>
+<li><code>isSplit</code> is true while the window shows more than one pane. <code>paneCount</code> is the number of
+  panes. Both report one pane while the start pane has the full width.</li>
+<li><code>detailRoot</code> is the screen opened from the start pane. A list can use it to highlight the open
+  item.</li>
+<li><code>preferredPaneWidth</code> is the pane width of the window.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">openItem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">LocalPaneState</span><span class="p">.</span><span class="na">current</span><span class="p">.</span><span class="na">detailRoot</span><span class="w"> </span><span class="k">as?</span><span class="w"> </span><span class="n">PetDetailScreen</span>
+</code></pre></div>
+<p><code>PaneHost</code> has <code>isSplit</code>, <code>paneCount</code>, and <code>detailRoot</code> for code outside composition. It gets them
+after each composition, so a screen that reads them there is one frame late.</p>
+<h2 id="selected-item">Selected item<a class="headerlink" href="#selected-item" title="Permanent link">&para;</a></h2>
+<p>A list beside its detail usually highlights the open item. Circuit screens do not share state, so
+the list cannot ask the detail what it shows. The back stack already holds the answer: the open
+detail is the record above the list. The decoration gives that screen to the list as
+<code>PaneState.detailRoot</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="nd">@Composable</span>
+<span class="kd">fun</span><span class="w"> </span><span class="nf">PetList</span><span class="p">(</span><span class="n">state</span><span class="p">:</span><span class="w"> </span><span class="n">PetListScreen</span><span class="p">.</span><span class="na">State</span><span class="p">,</span><span class="w"> </span><span class="n">modifier</span><span class="p">:</span><span class="w"> </span><span class="n">Modifier</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Modifier</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="nv">openPetId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">LocalPaneState</span><span class="p">.</span><span class="na">current</span><span class="p">.</span><span class="na">detailRoot</span><span class="w"> </span><span class="k">as?</span><span class="w"> </span><span class="n">PetDetailScreen</span><span class="p">)</span><span class="o">?.</span><span class="na">id</span>
+<span class="w">  </span><span class="n">LazyColumn</span><span class="p">(</span><span class="n">modifier</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">items</span><span class="p">(</span><span class="n">state</span><span class="p">.</span><span class="na">pets</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">pet</span><span class="w"> </span><span class="o">-&gt;</span>
+<span class="w">      </span><span class="n">PetRow</span><span class="p">(</span>
+<span class="w">        </span><span class="n">pet</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pet</span><span class="p">,</span>
+<span class="w">        </span><span class="n">selected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pet</span><span class="p">.</span><span class="na">id</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">openPetId</span><span class="p">,</span>
+<span class="w">        </span><span class="n">onClick</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">state</span><span class="p">.</span><span class="na">eventSink</span><span class="p">(</span><span class="n">PetListScreen</span><span class="p">.</span><span class="na">Event</span><span class="p">.</span><span class="na">ClickPet</span><span class="p">(</span><span class="n">pet</span><span class="p">.</span><span class="na">id</span><span class="p">))</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>The presenter only calls <code>navigator.goTo(PetDetailScreen(id))</code>. It keeps no selection state, and
+<code>PaneReplaceInterceptor</code> swaps the open detail.</p>
+<ul>
+<li><code>detailRoot</code> is null in the single layout, so a phone highlights nothing.</li>
+<li>The selection follows back, a fold, and process death, because it is the stack.</li>
+</ul>
+<h2 id="replacing-the-detail">Replacing the detail<a class="headerlink" href="#replacing-the-detail" title="Permanent link">&para;</a></h2>
+<p><code>PaneReplaceInterceptor</code> is a <a href="../navigation/"><code>NavigationInterceptor</code></a>. While the decoration has
+a scene, it applies these rules to <code>goTo</code>:</p>
+<ul>
+<li>A screen of a type that is already open beside the start pane replaces that screen and every
+  screen above it.</li>
+<li>A screen that is already open there pops back to it.</li>
+<li>Any other screen is pushed.</li>
+</ul>
+<p>To change which screens replace each other, pass a rule. This one lets any detail of a list replace
+any other, for a list with more than one detail type.</p>
+<div class="highlight"><pre><span></span><code><span class="n">PaneReplaceInterceptor</span><span class="p">(</span><span class="n">host</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">open</span><span class="p">,</span><span class="w"> </span><span class="n">incoming</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">open</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="n">InboxDetail</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">incoming</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="n">InboxDetail</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>The pops and the push are one <code>InterceptedResult.RewriteAll</code>, so the stack never renders between
+them.</p>
+<h3 id="pane-transitions">Pane transitions<a class="headerlink" href="#pane-transitions" title="Permanent link">&para;</a></h3>
+<p>A decorator usually slides a new screen in from the end edge. <code>PaneAnimatedNavDecoratorFactory</code>
+wraps an <code>AnimatedNavDecorator.Factory</code> and changes two transitions of the end pane.</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Transition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The first screen opens a pane that was hidden</td>
+<td>None. The screen moves with its pane</td>
+</tr>
+<tr>
+<td>A screen replaces the bottom screen of a pane</td>
+<td>A crossfade with a small scale</td>
+</tr>
+<tr>
+<td>The first screen opens over a drawn placeholder</td>
+<td>The same crossfade</td>
+</tr>
+</tbody>
+</table>
+<p>The decoration already slides a new pane in from the end edge, so a push inside it would add a
+second motion. A pop and a screen pushed over a detail keep the transitions of the wrapped factory.</p>
+<p>To use other transitions, pass an <code>openTransform</code> or a <code>replaceTransform</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="n">PaneAnimatedNavDecoratorFactory</span><span class="p">(</span>
+<span class="w">  </span><span class="n">delegate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GestureNavigationDecorationFactory</span><span class="p">(),</span>
+<span class="w">  </span><span class="n">replaceTransform</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">fadeIn</span><span class="p">()</span><span class="w"> </span><span class="n">togetherWith</span><span class="w"> </span><span class="n">fadeOut</span><span class="p">()</span><span class="w"> </span><span class="p">},</span>
+<span class="p">)</span>
+</code></pre></div>
+<p>An <code>AnimatedScreenTransform</code> of a screen takes priority over both.</p>
+<h2 id="column-counts">Column counts<a class="headerlink" href="#column-counts" title="Permanent link">&para;</a></h2>
+<p>A list in a pane is narrower than the window. Size its columns from its own width, not from the
+window size class.</p>
+<div class="highlight"><pre><span></span><code><span class="n">LazyVerticalStaggeredGrid</span><span class="p">(</span><span class="n">columns</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StaggeredGridCells</span><span class="p">.</span><span class="na">Adaptive</span><span class="p">(</span><span class="n">minSize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">150.</span><span class="n">dp</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* ... */</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<h2 id="writing-your-own-pane-decoration">Writing your own pane decoration<a class="headerlink" href="#writing-your-own-pane-decoration" title="Permanent link">&para;</a></h2>
+<p><code>PaneNavDecoration</code> depends on the rules in the <code>NavDecoration</code> KDoc. The same rules apply to any
+decoration that shows several records.</p>
+<ul>
+<li>Call <code>content</code> for a record from one place only. Two calls share saved state keys.</li>
+<li>Wrap records other than the current one in <code>ProvideRecordLifecycle</code>, or they stay paused.</li>
+<li>Wrap content outside the animated decoration in <code>ProvideStaticAnimatedTransitionScope</code>, so
+  <code>requireAnimatedScope(Navigation)</code> does not throw.</li>
+<li>Choose the records of each pane in composition. Measure and place every child in every pass, with
+  the same constraints in the lookahead pass and the main pass.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: About">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                About
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../android/" class="md-footer__link md-footer__link--next" aria-label="Next: Android">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Android
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2022 Slack Technologies, LLC
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "content.code.select", "content.action.edit", "content.action.view", "content.tabs.link", "navigation.tabs", "navigation.expand", "navigation.footer", "navigation.top", "search.highlight", "search.suggest"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>

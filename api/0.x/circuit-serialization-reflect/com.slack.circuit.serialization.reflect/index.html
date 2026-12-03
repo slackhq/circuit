@@ -42,7 +42,7 @@
         </div>
         <div class="navigation-controls">
         <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
-                <button class="platform-tag platform-selector jvm-like" data-active="" aria-pressed="true" data-filter=":circuit-serialization-reflect/main">jvm</button>
+                <button class="platform-tag platform-selector jvm-like" data-active="" aria-pressed="true" data-filter=":circuit-serialization-reflect/commonJvmMain">commonJvm</button>
             <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
                 <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox" data-role="dropdown-toggle" aria-controls="platform-tags-listbox" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle source sets"></button>
                 <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
@@ -53,9 +53,9 @@
                     </div>
                         <li role="option" class="dropdown--option platform-selector-option jvm-like" tabindex="0">
                             <label class="checkbox">
-                                <input type="checkbox" class="checkbox--input" id=":circuit-serialization-reflect/main" data-filter=":circuit-serialization-reflect/main">
+                                <input type="checkbox" class="checkbox--input" id=":circuit-serialization-reflect/commonJvmMain" data-filter=":circuit-serialization-reflect/commonJvmMain">
                                 <span class="checkbox--icon"></span>
-                                jvm
+                                commonJvm
                             </label>
                         </li>
                 </ul>
@@ -89,7 +89,7 @@
         </nav>
         <div id="resizer" class="resizer" data-item-type="BAR"></div>
         <div id="main" data-item-type="SECTION" role="main">
-<div class="main-content" data-page-type="package" id="content" pageids="circuit-serialization-reflect::com.slack.circuit.serialization.reflect////PointingToDeclaration//1351007210">
+<div class="main-content" data-page-type="package" id="content" pageids="circuit-serialization-reflect::com.slack.circuit.serialization.reflect////PointingToDeclaration//1250599927">
   <div class="breadcrumbs"><a href="../index.html">circuit-serialization-reflect</a><span class="delimiter">/</span><span class="current">com.slack.circuit.serialization.reflect</span></div>
   <div class="cover ">
     <h1 class="cover"><span><span>Package-level</span></span> <span><span>declarations</span></span></h1>
@@ -99,17 +99,17 @@
     <div class="tabs-section-body">
       <div data-togglable="FUNCTION">
         <h2 class="tableheader">Functions</h2>
-        <div class="table"><a data-name="-673886754%2FFunctions%2F1351007210" anchor-label="ReflectiveSerializableCircuitSaver" id="-673886754%2FFunctions%2F1351007210" data-filterable-set=":circuit-serialization-reflect/main"></a>
-          <div class="table-row table-row_content" data-filterable-current=":circuit-serialization-reflect/main" data-filterable-set=":circuit-serialization-reflect/main">
+        <div class="table"><a data-name="277084177%2FFunctions%2F1250599927" anchor-label="ReflectiveSerializableCircuitSaver" id="277084177%2FFunctions%2F1250599927" data-filterable-set=":circuit-serialization-reflect/commonJvmMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":circuit-serialization-reflect/commonJvmMain" data-filterable-set=":circuit-serialization-reflect/commonJvmMain">
             <div class="main-subrow keyValue ">
               <div class=""><span class="inline-flex">
                   <div><a href="-reflective-serializable-circuit-saver.html"><span>Reflective</span><wbr><span>Serializable</span><wbr><span>Circuit</span><wbr><span><span>Saver</span></span></a></div>
-<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-673886754%2FFunctions%2F1351007210"></span>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="277084177%2FFunctions%2F1250599927"></span>
                     <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
                   </span></span></div>
               <div>
                 <div class="title">
-                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":circuit-serialization-reflect/main"><div class="symbol monospace"><span class="token keyword">fun </span><a href="-reflective-serializable-circuit-saver.html"><span class="token function">ReflectiveSerializableCircuitSaver</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">configuration<span class="token operator">: </span><span data-unresolved-link="androidx.savedstate.serialization/SavedStateConfiguration///PointingToDeclaration/">SavedStateConfiguration</span><span class="token operator"> = </span>SavedStateConfiguration.DEFAULT<span class="token punctuation">, </span></span><span class="parameter ">onRestoreError<span class="token operator">: </span><span class="token punctuation">(</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-throwable/index.html">Throwable</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html">Unit</a><span class="token operator"> = </span>{}</span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../circuit-runtime-screen/com.slack.circuit.runtime.screen/-circuit-saver/index.html">CircuitSaver</a></div><div class="brief "><p class="paragraph">Returns a <a href="../../circuit-runtime-screen/com.slack.circuit.runtime.screen/-circuit-saver/index.html">CircuitSaver</a> that persists <code class="lang-kotlin">@Serializable</code> <a href="../../circuit-runtime-screen/com.slack.circuit.runtime.screen/-screen/index.html">Screen</a>s and <a href="../../circuit-runtime-screen/com.slack.circuit.runtime.screen/-pop-result/index.html">PopResult</a>s with kotlinx-serialization, resolving serializers reflectively from the saved class name.</p></div></div></div>
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":circuit-serialization-reflect/commonJvmMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="-reflective-serializable-circuit-saver.html"><span class="token function">ReflectiveSerializableCircuitSaver</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">configuration<span class="token operator">: </span>ERROR CLASS: Symbol not found for SavedStateConfiguration<span class="token operator"> = </span>SavedStateConfiguration.DEFAULT<span class="token punctuation">, </span></span><span class="parameter ">onRestoreError<span class="token operator">: </span><span class="token punctuation">(</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-throwable/index.html">Throwable</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html">Unit</a><span class="token operator"> = </span>{}</span></span><span class="token punctuation">)</span><span class="token operator">: </span>ERROR CLASS: Symbol not found for CircuitSaver</div><div class="brief "><p class="paragraph">Returns a CircuitSaver that persists <code class="lang-kotlin">@Serializable</code> Screens and PopResults with kotlinx-serialization, resolving serializers reflectively from the saved class name.</p></div></div></div>
                 </div>
               </div>
             </div>

@@ -1358,6 +1358,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../adaptive/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adaptive
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../android/" class="md-nav__link">
         
   
@@ -2320,6 +2348,7 @@ Each method returns a result type that indicates how navigation should proceed.<
 <li><code>InterceptedResult.Failure</code> - The interceptor encountered an error while handled the navigation</li>
 <li><code>InterceptedGoToResult.Rewrite</code> - The interceptor wants to navigate to a different screen</li>
 <li><code>InterceptedResetRootResult.Rewrite</code> - The interceptor wants to reset to a different root screen</li>
+<li><code>InterceptedResult.RewriteAll</code> - The interceptor wants to replace the navigation with several events, such as a pop and then a <code>goTo</code></li>
 </ul>
 <p>Both <code>InterceptedResult.Success</code> and <code>InterceptedResult.Failure</code> have a <code>consumed</code> flag which
 determines whether the navigation event is fully handled by the interceptor.</p>
@@ -2330,6 +2359,12 @@ determines whether the navigation event is fully handled by the interceptor.</p>
 <p>When an interceptor returns a <code>Rewrite</code> result, the navigation processing restarts with
 the <em>rewritten</em> screen. All interceptors will operate on this rewritten navigation event as if it
 was a new navigation event.</p>
+<p><code>RewriteAll</code> applies its events in order in one snapshot, so the back stack never renders between
+two events. Each event restarts the navigation processing. The interceptor that returned
+<code>RewriteAll</code> sees its own events again and must skip them.</p>
+<p>The events apply together or not at all. If one fails, the events after it do not run and the
+intercepted call fails. The earlier events are undone for a back stack that keeps its records in
+snapshot state, like <code>SaveableBackStack</code>.</p>
 <h3 id="failurenotifier">FailureNotifier<a class="headerlink" href="#failurenotifier" title="Permanent link">&para;</a></h3>
 <p><code>InterceptingNavigator.FailureNotifier</code> is a simple interface that provides a mechanism to handle
 and report failures that occur during navigation interception in <code>InterceptingNavigator</code>.</p>

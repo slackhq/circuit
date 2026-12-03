@@ -6,6 +6,7 @@ import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import com.slack.circuit.foundation.LocalCircuit
 import com.slack.circuit.foundation.NavDecoration
@@ -76,6 +77,13 @@ internal constructor(
  *   see it. It is off by default, because [PaneReplaceInterceptor] handles no pop and the handler
  *   stays on at the root, where it takes the back gesture from the system. Pass true if one of your
  *   [interceptors] handles a pop.
+ * @param minSplitWidth The window width from which the default [window] fits two panes. The default
+ *   is 840dp. A custom [window] ignores it, so pass it to [rememberPaneWindow] there.
+ *
+ *   ```kotlin
+ *   rememberPaneNavigation(navigator, host = paneHost, minSplitWidth = 700.dp)
+ *   ```
+ *
  * @param window See [PaneNavDecoration].
  * @param divider See [PaneNavDecoration].
  * @param animationSpec See [PaneNavDecoration].
@@ -92,7 +100,9 @@ public fun rememberPaneNavigation(
   interceptors: List<NavigationInterceptor> =
     remember(host) { listOf(PaneReplaceInterceptor(host)) },
   enableBackHandler: Boolean = false,
-  window: @Composable (DpSize) -> PaneWindow = { rememberPaneWindow(it) },
+  minSplitWidth: Dp = DefaultMinSplitWidth,
+  window: @Composable (DpSize) -> PaneWindow =
+    remember(minSplitWidth) { defaultPaneWindow(minSplitWidth) },
   divider: @Composable () -> Unit = {},
   animationSpec: FiniteAnimationSpec<Float> = DefaultPaneAnimationSpec,
   paneContainer: @Composable (position: PanePosition, content: @Composable () -> Unit) -> Unit =
@@ -123,6 +133,52 @@ public fun rememberPaneNavigation(
   return remember(host, paneNavigator, decoration) {
     PaneNavigation(host = host, navigator = paneNavigator, decoration = decoration)
   }
+}
+
+// Kept for binary compatibility with 0.40.0, which had no minSplitWidth.
+@Deprecated("Use the overload with minSplitWidth", level = DeprecationLevel.HIDDEN)
+@ExperimentalCircuitAdaptiveApi
+@Composable
+public fun rememberPaneNavigation(
+  navigator: Navigator,
+  strategy: PaneStrategy = remember { ListDetailPaneStrategy() },
+  delegate: NavDecoration = rememberDefaultPaneDelegate(),
+  host: PaneHost = remember { PaneHost() },
+  interceptors: List<NavigationInterceptor> =
+    remember(host) { listOf(PaneReplaceInterceptor(host)) },
+  enableBackHandler: Boolean = false,
+  window: @Composable (DpSize) -> PaneWindow = { rememberPaneWindow(it) },
+  divider: @Composable () -> Unit = {},
+  animationSpec: FiniteAnimationSpec<Float> = DefaultPaneAnimationSpec,
+  paneContainer: @Composable (position: PanePosition, content: @Composable () -> Unit) -> Unit =
+    { _, content ->
+      content()
+    },
+  dragHandle: (@Composable () -> Unit)? = null,
+): PaneNavigation {
+  return rememberPaneNavigation(
+    navigator = navigator,
+    strategy = strategy,
+    delegate = delegate,
+    host = host,
+    interceptors = interceptors,
+    enableBackHandler = enableBackHandler,
+    minSplitWidth = DefaultMinSplitWidth,
+    window = window,
+    divider = divider,
+    animationSpec = animationSpec,
+    paneContainer = paneContainer,
+    dragHandle = dragHandle,
+  )
+}
+
+/**
+ * The default `window` of [rememberPaneNavigation]. The caller remembers it by [minSplitWidth],
+ * because a new lambda is a new key of the decoration.
+ */
+@OptIn(ExperimentalCircuitAdaptiveApi::class)
+private fun defaultPaneWindow(minSplitWidth: Dp): @Composable (DpSize) -> PaneWindow = { size ->
+  rememberPaneWindow(size, minSplitWidth = minSplitWidth)
 }
 
 /**

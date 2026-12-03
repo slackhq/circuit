@@ -40,6 +40,15 @@ See the [docs](https://slackhq.github.io/circuit/circuitx/adaptive/).
 - **circuit-foundation:** A record in a nested `NavigableCircuitContent` is now only active (`LocalRecordLifecycle.isActive`) while its parent record is active, unless a `NavDecoration` provides its own lifecycle.
 - **circuit-serialization-reflect:** Compile an Android variant against Android SavedState to avoid a `NoSuchMethodError` when saving screens.
 
+
+### Contributors
+
+Special thanks to the following contributors for contributing to this release!
+
+- [@shayann07](https://github.com/shayann07)
+- [@davidmreed](https://github.com/davidmreed)
+- [@adewan-slack](https://github.com/adewan-slack)
+
 0.39.0
 ------
 

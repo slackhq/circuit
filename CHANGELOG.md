@@ -4,6 +4,11 @@ Changelog
 Unreleased
 ----------
 
+0.40.0
+------
+
+_2026-12-02_
+
 ### New
 
 #### Adaptive pane layouts with `circuitx-adaptive`

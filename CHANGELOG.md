@@ -4,6 +4,10 @@ Changelog
 Unreleased
 ----------
 
+### Changed
+
+- Update to Kotlin `2.5.0`.
+
 0.40.0
 ------
 
@@ -34,10 +38,6 @@ See the [docs](https://slackhq.github.io/circuit/circuitx/adaptive/).
 - **circuitx-gesture-navigation:** Add `SlideOverNavDecoration`, an iOS-style slide-over `NavDecoration` with forward and backward swipes and optional off-screen warming of adjacent screens.
 - **circuitx-navigation:** Add `InterceptedResult.RewriteAll`, which rewrites a navigation into several `NavEvent`s that `InterceptingNavigator` applies in one snapshot.
 - **circuit-sharedelements:** Add `ProvideStaticAnimatedTransitionScope`, which provides an `AnimatedScope` to content that renders outside the transition that normally provides it.
-
-### Changed
-
-- Update to Kotlin `2.5.0`.
 
 ### Fixed
 

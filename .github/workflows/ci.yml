@@ -32,7 +32,7 @@ jobs:
           java-version: '27'
 
       - name: Check formatting
-        uses: ZacSweers/kempt@v0.4.0
+        uses: ZacSweers/kempt@v0.7.0
         with:
           version: v0.2.1
           cache: true

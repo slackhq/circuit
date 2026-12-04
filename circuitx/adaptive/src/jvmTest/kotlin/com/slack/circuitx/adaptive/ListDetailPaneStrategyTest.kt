@@ -268,33 +268,16 @@ class ListDetailPaneStrategyTest {
     assertThat(strategy.scene(aboveBar, stack(Detail(1), Home))).isNotNull()
   }
 
-  /** A window that fits two panes from [minWidth], below Material's expanded width. */
-  private fun splitFrom(minWidth: Dp, size: DpSize): PaneWindow {
-    val base = PaneWindow(size)
-    val panes =
-      if (size.width >= minWidth) {
-        maxOf(base.maxPanes, 2)
-      } else {
-        base.maxPanes
-      }
-    return PaneWindow(
-      size = base.size,
-      sizeClass = base.sizeClass,
-      separatingHinges = base.separatingHinges,
-      maxPanes = panes,
-      preferredPaneWidth = base.preferredPaneWidth,
-    )
-  }
-
   @Test
   fun appCanSplitFromANarrowerWidth() {
-    fun splits(width: Int, height: Int): Boolean {
-      val window = splitFrom(700.dp, DpSize(width.dp, height.dp))
+    fun splits(width: Int, height: Int, minSplitWidth: Dp = 700.dp): Boolean {
+      val window = PaneWindow(DpSize(width.dp, height.dp), minSplitWidth = minSplitWidth)
       return strategy.scene(window, stack(Detail(1), Home)) != null
     }
     // An iPad mini and an iPad Air in portrait
     assertThat(splits(744, 1133)).isEqualTo(true)
     assertThat(splits(820, 1180)).isEqualTo(true)
+    // The threshold itself
     assertThat(splits(700, 900)).isEqualTo(true)
     assertThat(splits(699, 900)).isEqualTo(false)
     // A fold held open in portrait, and a phone
@@ -302,6 +285,38 @@ class ListDetailPaneStrategyTest {
     assertThat(splits(411, 900)).isEqualTo(false)
     // Wide enough, but below the medium height
     assertThat(splits(800, 479)).isEqualTo(false)
+    // The default threshold keeps an iPad mini in portrait in one pane
+    assertThat(PaneWindow(DpSize(744.dp, 1133.dp)).maxPanes).isEqualTo(1)
+    assertThat(splits(744, 1133, minSplitWidth = 840.dp)).isEqualTo(false)
+    // A wider window keeps Material's pane count and pane width
+    val large = PaneWindow(DpSize(1300.dp, 900.dp), minSplitWidth = 700.dp)
+    assertThat(large.maxPanes).isEqualTo(3)
+    assertThat(large.preferredPaneWidth)
+      .isEqualTo(PaneWindow(DpSize(1300.dp, 900.dp)).preferredPaneWidth)
+  }
+
+  @Test
+  fun defaultSplitWidthMatchesMaterialGuidance() {
+    for (width in listOf(699, 700, 839, 840, 1199, 1200)) {
+      val size = DpSize(width.dp, 900.dp)
+      assertThat(PaneWindow(size).maxPanes)
+        .isEqualTo(PaneWindow(size, minSplitWidth = 840.dp).maxPanes)
+    }
+    assertThat(PaneWindow(DpSize(839.dp, 900.dp)).maxPanes).isEqualTo(1)
+    assertThat(PaneWindow(DpSize(840.dp, 900.dp)).maxPanes).isEqualTo(2)
+  }
+
+  @Test
+  fun narrowerSplitWidthKeepsTheHingeSplit() {
+    // An open fold with a hinge in the middle, wider than the custom threshold
+    val size = DpSize(760.dp, 882.dp)
+    val hinge = DpRect(375.dp, 0.dp, 385.dp, 882.dp)
+    val window = PaneWindow(size, listOf(hinge), minSplitWidth = 700.dp)
+    assertThat(window.maxPanes).isEqualTo(2)
+    assertThat(strategy.scene(window, stack(Detail(1), Home))!!.split).isEqualTo(PaneSplit.AtHinge)
+    // Below the threshold the hinge does not split, as with the default
+    val narrow = PaneWindow(DpSize(673.dp, 841.dp), listOf(hinge), minSplitWidth = 700.dp)
+    assertThat(strategy.scene(narrow, stack(Detail(1), Home))).isNull()
   }
 
   @Test

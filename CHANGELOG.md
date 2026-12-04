@@ -4,6 +4,8 @@ Changelog
 Unreleased
 ----------
 
+- **circuitx-adaptive:** Add `minSplitWidth` to `rememberPaneNavigation`, `rememberPaneWindow`, and `PaneWindow`, so a window narrower than 840dp can split into two panes. For example, `rememberPaneNavigation(navigator, minSplitWidth = 700.dp)` splits an iPad mini in portrait.
+
 0.40.0
 ------
 

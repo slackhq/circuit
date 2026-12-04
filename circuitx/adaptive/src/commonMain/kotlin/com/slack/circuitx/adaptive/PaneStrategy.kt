@@ -289,14 +289,6 @@ public fun rememberPaneWindow(
   }
 }
 
-// Kept for binary compatibility with 0.40.0, which had no minSplitWidth.
-@Deprecated("Use the overload with minSplitWidth", level = DeprecationLevel.HIDDEN)
-@ExperimentalCircuitAdaptiveApi
-@Composable
-public fun rememberPaneWindow(size: DpSize, windowSize: DpSize = size): PaneWindow {
-  return rememberPaneWindow(size, windowSize, DefaultMinSplitWidth)
-}
-
 /**
  * Creates a [PaneWindow] of [size] with Material's pane guidance for [windowSize].
  *
@@ -345,15 +337,4 @@ public fun PaneWindow(
     maxPanes = maxPanes,
     preferredPaneWidth = directive.defaultPanePreferredWidth,
   )
-}
-
-// Kept for binary compatibility with 0.40.0, which had no minSplitWidth.
-@Deprecated("Use the overload with minSplitWidth", level = DeprecationLevel.HIDDEN)
-@ExperimentalCircuitAdaptiveApi
-public fun PaneWindow(
-  size: DpSize,
-  separatingHinges: List<DpRect> = emptyList(),
-  windowSize: DpSize = size,
-): PaneWindow {
-  return PaneWindow(size, separatingHinges, windowSize, DefaultMinSplitWidth)
 }

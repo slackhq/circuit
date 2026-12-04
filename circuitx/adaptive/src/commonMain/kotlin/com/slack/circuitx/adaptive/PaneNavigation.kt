@@ -135,43 +135,6 @@ public fun rememberPaneNavigation(
   }
 }
 
-// Kept for binary compatibility with 0.40.0, which had no minSplitWidth.
-@Deprecated("Use the overload with minSplitWidth", level = DeprecationLevel.HIDDEN)
-@ExperimentalCircuitAdaptiveApi
-@Composable
-public fun rememberPaneNavigation(
-  navigator: Navigator,
-  strategy: PaneStrategy = remember { ListDetailPaneStrategy() },
-  delegate: NavDecoration = rememberDefaultPaneDelegate(),
-  host: PaneHost = remember { PaneHost() },
-  interceptors: List<NavigationInterceptor> =
-    remember(host) { listOf(PaneReplaceInterceptor(host)) },
-  enableBackHandler: Boolean = false,
-  window: @Composable (DpSize) -> PaneWindow = { rememberPaneWindow(it) },
-  divider: @Composable () -> Unit = {},
-  animationSpec: FiniteAnimationSpec<Float> = DefaultPaneAnimationSpec,
-  paneContainer: @Composable (position: PanePosition, content: @Composable () -> Unit) -> Unit =
-    { _, content ->
-      content()
-    },
-  dragHandle: (@Composable () -> Unit)? = null,
-): PaneNavigation {
-  return rememberPaneNavigation(
-    navigator = navigator,
-    strategy = strategy,
-    delegate = delegate,
-    host = host,
-    interceptors = interceptors,
-    enableBackHandler = enableBackHandler,
-    minSplitWidth = DefaultMinSplitWidth,
-    window = window,
-    divider = divider,
-    animationSpec = animationSpec,
-    paneContainer = paneContainer,
-    dragHandle = dragHandle,
-  )
-}
-
 /**
  * The default `window` of [rememberPaneNavigation]. The caller remembers it by [minSplitWidth],
  * because a new lambda is a new key of the decoration.

@@ -15,9 +15,7 @@ public final class com/slack/circuitx/adaptive/ComposableSingletons$PaneNavigati
 	public static final field INSTANCE Lcom/slack/circuitx/adaptive/ComposableSingletons$PaneNavigationKt;
 	public fun <init> ()V
 	public final fun getLambda$-1845070298$circuit_root_circuitx_adaptive ()Lkotlin/jvm/functions/Function4;
-	public final fun getLambda$-1998169460$circuit_root_circuitx_adaptive ()Lkotlin/jvm/functions/Function4;
 	public final fun getLambda$-965749898$circuit_root_circuitx_adaptive ()Lkotlin/jvm/functions/Function2;
-	public final fun getLambda$1588231996$circuit_root_circuitx_adaptive ()Lkotlin/jvm/functions/Function2;
 }
 
 public abstract interface annotation class com/slack/circuitx/adaptive/ExperimentalCircuitAdaptiveApi : java/lang/annotation/Annotation {
@@ -95,7 +93,6 @@ public final class com/slack/circuitx/adaptive/PaneNavigation {
 }
 
 public final class com/slack/circuitx/adaptive/PaneNavigationKt {
-	public static final synthetic fun rememberPaneNavigation (Lcom/slack/circuit/runtime/Navigator;Lcom/slack/circuitx/adaptive/PaneStrategy;Lcom/slack/circuit/foundation/NavDecoration;Lcom/slack/circuitx/adaptive/PaneHost;Ljava/util/List;ZLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Landroidx/compose/animation/core/FiniteAnimationSpec;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)Lcom/slack/circuitx/adaptive/PaneNavigation;
 	public static final fun rememberPaneNavigation-8u0NR3k (Lcom/slack/circuit/runtime/Navigator;Lcom/slack/circuitx/adaptive/PaneStrategy;Lcom/slack/circuit/foundation/NavDecoration;Lcom/slack/circuitx/adaptive/PaneHost;Ljava/util/List;ZFLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Landroidx/compose/animation/core/FiniteAnimationSpec;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)Lcom/slack/circuitx/adaptive/PaneNavigation;
 }
 
@@ -220,11 +217,8 @@ public abstract interface class com/slack/circuitx/adaptive/PaneStrategy {
 }
 
 public final class com/slack/circuitx/adaptive/PaneStrategyKt {
-	public static final synthetic fun PaneWindow-6U9RHA4 (JLjava/util/List;J)Lcom/slack/circuitx/adaptive/PaneWindow;
-	public static synthetic fun PaneWindow-6U9RHA4$default (JLjava/util/List;JILjava/lang/Object;)Lcom/slack/circuitx/adaptive/PaneWindow;
 	public static final fun PaneWindow-c22oUII (JLjava/util/List;JF)Lcom/slack/circuitx/adaptive/PaneWindow;
 	public static synthetic fun PaneWindow-c22oUII$default (JLjava/util/List;JFILjava/lang/Object;)Lcom/slack/circuitx/adaptive/PaneWindow;
-	public static final synthetic fun rememberPaneWindow-J1cxSwI (JJLandroidx/compose/runtime/Composer;II)Lcom/slack/circuitx/adaptive/PaneWindow;
 	public static final fun rememberPaneWindow-namXigo (JJFLandroidx/compose/runtime/Composer;II)Lcom/slack/circuitx/adaptive/PaneWindow;
 }
 

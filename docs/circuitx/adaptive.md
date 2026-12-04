@@ -316,29 +316,20 @@ ListDetailPaneStrategy(
 )
 ```
 
-This `window` function splits from 700dp, where Material's guidance still gives one pane. It reads
-the size of the whole window, as [Navigation rails and bars](#navigation-rails-and-bars) describes:
+To split from a narrower window, like an iPad mini in portrait, pass `minSplitWidth`. The default
+is 840dp.
+
+```kotlin
+rememberPaneNavigation(navigator, host = paneHost, minSplitWidth = 700.dp)
+```
+
+A custom `window` function ignores `minSplitWidth`. Pass it to `rememberPaneWindow` there:
 
 ```kotlin
 window = { size ->
   val windowSize =
     with(LocalDensity.current) { LocalWindowInfo.current.containerSize.toSize().toDpSize() }
-  val base = rememberPaneWindow(size, windowSize = windowSize)
-  remember(base, windowSize) {
-    val minPanes =
-      if (windowSize.width >= 700.dp) {
-        2
-      } else {
-        1
-      }
-    PaneWindow(
-      size = base.size,
-      sizeClass = base.sizeClass,
-      separatingHinges = base.separatingHinges,
-      maxPanes = maxOf(base.maxPanes, minPanes),
-      preferredPaneWidth = base.preferredPaneWidth,
-    )
-  }
+  rememberPaneWindow(size, windowSize = windowSize, minSplitWidth = 700.dp)
 }
 ```
 

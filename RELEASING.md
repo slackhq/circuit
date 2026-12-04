@@ -1,8 +1,8 @@
 Releasing
 =========
 
-1. Update the `CHANGELOG.md` for the impending release.
-2. Regenerate baseline profiles by running `./scripts/update-baseline-profiles.sh`. Note this step can take up to 15min.
-   - If GMDs give you trouble, you can also connect a physical device and run `./gradlew generateBaselineProfile -Pcircuit.benchmark.useConnectedDevice=true`.
-3. Run `./release.sh (--patch|--minor|--major)`.
-4. Publish the release on the repo's releases tab.
+1. Add the release notes under `Unreleased` in `CHANGELOG.md` and commit them.
+2. From a clean, up-to-date `main`, authenticate with the GitHub CLI and run `./release.sh` for a patch release. You can also pass `--minor`, `--major`, or an explicit version.
+3. At the baseline profile prompt, press Enter to run `./scripts/update-baseline-profiles.sh` on a managed device. This can take up to 15 minutes. Enter `connected` to generate profiles on a connected physical device, or `n` to keep the checked-in profiles.
+
+The script dates the changelog entry and credits contributors since the previous stable release. It commits the release and any regenerated profiles together, tags and publishes the artifacts, then pushes the next snapshot version and the tag. It creates the GitHub Release with contributor mentions and GitHub’s generated notes, then deploys the website.

@@ -1,88 +1,125 @@
 #!/usr/bin/env bash
 
-set -exo pipefail
+set -euo pipefail
 
-# Gets a property out of a .properties file
-# usage: getProperty $key $filename
-function getProperty() {
-  grep "${1}" "$2" | cut -d'=' -f2
-}
-
-# Increments an input version string given a version type
-# usage: increment_version $version $version_type
-increment_version() {
-  local delimiter=.
-  local array=()
-  while IFS='' read -r line; do array+=("$line"); done < <(echo "$1" | tr $delimiter '\n')
-  local version_type=$2
-  local major=${array[0]}
-  local minor=${array[1]}
-  local patch=${array[2]}
-
-  if [ "$version_type" = "--major" ]; then
-    major=$((major + 1))
-    minor=0
-    patch=0
-  elif [ "$version_type" = "--minor" ]; then
-    minor=$((minor + 1))
-    patch=0
-  elif [ "$version_type" = "--patch" ]; then
-    patch=$((patch + 1))
-  else
-    echo "Invalid version type. Must be one of: '--major', '--minor', '--patch'"
+die() {
+    echo "$*" >&2
     exit 1
-  fi
-
-  incremented_version="$major.$minor.$patch"
-
-  echo "${incremented_version}"
 }
 
-# Gets the latest version from the CHANGELOG.md file. Note this assumes the changelog is updated with the
-# new version as the latest, so it gets the *2nd* match.
-# usage: get_latest_version $changelog_file
-get_latest_version() {
-  local changelog_file=$1
-  grep -m 2 -o '^[0-9]\+\.[0-9]\+\.[0-9]\+' "$changelog_file" | tail -n 1
+# Use the last stable changelog heading as the base for version bumps.
+previous=$(awk '/^[0-9]+\.[0-9]+\.[0-9]+$/ { print; exit }' CHANGELOG.md)
+[[ -n "$previous" ]] || die "Missing previous stable release in CHANGELOG.md"
+[[ $# -le 1 ]] || die "Usage: $0 [version | --major | --minor | --patch]"
+version=${1:---patch}
+IFS=. read -r major minor patch <<< "$previous"
+case "$version" in
+    --major) version="$((major + 1)).0.0" ;;
+    --minor) version="$major.$((minor + 1)).0" ;;
+    --patch) version="$major.$minor.$((patch + 1))" ;;
+esac
+[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9][A-Za-z0-9.-]*)?$ ]] || die "Invalid release version: $version"
+IFS=. read -r major minor patch <<< "${version%%-*}"
+snapshot="$major.$((minor + 1)).0-SNAPSHOT"
+
+[[ "$(git branch --show-current)" == main ]] || die "Run the release from main."
+[[ -z "$(git status --porcelain)" ]] || die "Commit or stash changes before releasing."
+gh auth status --hostname github.com >/dev/null
+if git show-ref --verify --quiet "refs/tags/$version"; then
+    die "Tag $version already exists locally."
+fi
+remote_tag=$(git ls-remote --tags origin "refs/tags/$version")
+[[ -z "$remote_tag" ]] || die "Tag $version already exists on origin."
+
+# Choose the device before changing any release files.
+while true; do
+    printf 'Regenerate baseline profiles? [Y/n/connected] ' >&2
+    read -r profiles || die "Release cancelled before baseline profiles were selected."
+    case "$profiles" in
+        ''|[Yy]|[Yy][Ee][Ss]) profiles=managed; break ;;
+        [Nn]|[Nn][Oo]) profiles=skip; break ;;
+        [Cc]|[Cc]onnected) profiles=connected; break ;;
+        *) echo "Enter y for a managed device, connected for a physical device, or n to skip." >&2 ;;
+    esac
+done
+
+# GitHub resolves commit authors to accounts, including authors of squash merges.
+repo=slackhq/circuit
+head=$(git rev-parse HEAD)
+contributors=$(gh api --paginate "repos/$repo/compare/$previous...$head?per_page=100" \
+    --jq '.commits[].author | select(.type == "User") | .login')
+notes=$(mktemp)
+trap 'rm -f "$notes"' EXIT
+
+# Keep the Unreleased heading for the next cycle and reuse its current notes on GitHub.
+python3 - "$version" "$notes" "$contributors" "${repo%%/*}" <<'PY'
+from datetime import date
+from pathlib import Path
+import re
+import sys
+
+version, notes_file, contributors, owner = sys.argv[1:]
+changelog = Path("CHANGELOG.md")
+text = changelog.read_text()
+header = re.search(r"^Unreleased\n-+\n", text, re.MULTILINE)
+if not header:
+    sys.exit("Missing Unreleased heading in CHANGELOG.md")
+following = text[header.end():]
+release = re.search(r"^\d+\.\d+\.\d+(?:-[\w.-]+)?\n-+$", following, re.MULTILINE)
+if not release:
+    sys.exit("Missing release heading after Unreleased")
+body = following[:release.start()].strip("\n")
+if not body.strip():
+    sys.exit("Add release notes under Unreleased before releasing.")
+# Preserve handwritten credits and add each remaining contributor once.
+section = re.search(r"^### Contributors[ \t]*$.*?(?=^#{1,3} |\Z)", body, re.MULTILINE | re.DOTALL)
+credited = set(re.findall(r"@([\w-]+)", section.group().lower())) if section else set()
+credited.add(owner.lower())
+links = []
+for login in sorted(contributors.splitlines(), key=str.lower):
+    if login.lower() not in credited:
+        links.append(f"- [@{login}](https://github.com/{login})")
+        credited.add(login.lower())
+if links:
+    if section:
+        end = section.start() + len(section.group().rstrip())
+        body = body[:end] + "\n" + "\n".join(links) + body[end:]
+    else:
+        body += "\n\n### Contributors\n\n" + "\n".join(links)
+
+notes = re.sub(r"\[(@[\w-]+)\]\(https://github\.com/[\w-]+/?\)", r"\1", body)
+Path(notes_file).write_text(notes + "\n")
+heading = f"{version}\n{'-' * len(version)}\n\n_{date.today().isoformat()}_"
+changelog.write_text(f"{text[:header.end()]}\n{heading}\n\n{body}\n\n{following[release.start():]}")
+PY
+
+set_version() {
+    RELEASE_VERSION="$1" perl -pi -e 's/^VERSION_NAME=.*/VERSION_NAME=$ENV{RELEASE_VERSION}/' gradle.properties
 }
 
-# Updates the VERSION_NAME prop in all gradle.properties files to a new value
-# usage: update_gradle_properties $new_version
-update_gradle_properties() {
-  local new_version=$1
-
-  find . -type f -name 'gradle.properties' | while read -r file; do
-    if grep -q "VERSION_NAME=" "$file"; then
-      local prev_version
-      prev_version=$(getProperty 'VERSION_NAME' "${file}")
-      sed -i '' "s/${prev_version}/${new_version}/g" "${file}"
-    fi
-  done
-}
-
-# default to patch if no second argument is given
-version_type=${1:---patch}
-LATEST_VERSION=$(get_latest_version CHANGELOG.md)
-NEW_VERSION=$(increment_version "$LATEST_VERSION" "$version_type")
-NEXT_SNAPSHOT_VERSION="$(increment_version "$NEW_VERSION" --minor)-SNAPSHOT"
-
-echo "Publishing $NEW_VERSION"
-
-# Prepare release
-update_gradle_properties "$NEW_VERSION"
-git commit -am "Prepare for release $NEW_VERSION."
-git tag -a "$NEW_VERSION" -m "Version $NEW_VERSION"
-
-# Publish
+set_version "$version"
+case "$profiles" in
+    managed) ./scripts/update-baseline-profiles.sh ;;
+    connected) ./gradlew generateBaselineProfile -Pcircuit.benchmark.useConnectedDevice=true ;;
+esac
+if [[ "$profiles" != skip ]]; then
+    git add -A -- ':(glob)**/src/**/generated/baselineProfiles/*.txt'
+fi
+git add -- CHANGELOG.md gradle.properties
+git commit -m "Prepare for release $version."
+git tag -a "$version" -m "Version $version"
 ./gradlew publish --no-configuration-cache -PSONATYPE_CONNECT_TIMEOUT_SECONDS=300
 
-# Prepare next snapshot
-echo "Setting next snapshot version $NEXT_SNAPSHOT_VERSION"
-update_gradle_properties "$NEXT_SNAPSHOT_VERSION"
-git commit -am "Prepare next development version."
+set_version "$snapshot"
+git commit -m "Prepare next development version." -- gradle.properties
+git push --atomic origin main "refs/tags/$version"
 
-# Push it all up
-git push && git push --tags
+# Append GitHub's generated changes since the previous stable release.
+args=(--verify-tag --title "$version" --notes-file "$notes" --generate-notes --notes-start-tag "$previous")
+if [[ "$version" == *-* ]]; then
+    args+=(--prerelease)
+fi
+gh release create "$version" --repo "$repo" "${args[@]}"
 
-# Publish docs
+# Publish the website with the released changelog.
 ./deploy_website.sh

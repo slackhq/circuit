@@ -3,7 +3,6 @@
 package com.slack.circuit.sharedelements
 
 import androidx.compose.animation.AnimatedVisibilityScope
-import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.slack.circuit.sharedelements.SharedElementTransitionScope.AnimatedScope.Navigation
@@ -13,7 +12,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-@OptIn(ExperimentalSharedTransitionApi::class, ExperimentalTestApi::class)
+@OptIn(ExperimentalTestApi::class)
 class ProvideStaticAnimatedTransitionScopeTest {
 
   @Test

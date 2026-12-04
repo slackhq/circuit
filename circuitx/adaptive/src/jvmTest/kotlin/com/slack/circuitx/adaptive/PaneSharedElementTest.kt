@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.slack.circuitx.adaptive
 
-import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope.SharedContentState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,7 +33,7 @@ import kotlin.test.Test
  * Tests shared elements between two screens of the end pane, like an avatar that moves from a
  * message to the profile pushed over it.
  */
-@OptIn(ExperimentalTestApi::class, ExperimentalSharedTransitionApi::class)
+@OptIn(ExperimentalTestApi::class)
 class PaneSharedElementTest {
   private data object Inbox : Screen
 

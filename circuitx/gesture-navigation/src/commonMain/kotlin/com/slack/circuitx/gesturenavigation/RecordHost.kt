@@ -4,7 +4,6 @@ package com.slack.circuitx.gesturenavigation
 
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterExitState.Visible
-import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
@@ -32,7 +31,6 @@ import com.slack.circuit.sharedelements.SharedElementTransitionScope.AnimatedSco
  * presenter so a warmed or leftover off-screen screen does no active work (marking read, analytics,
  * autoplay). Both hide from accessibility.
  */
-@OptIn(ExperimentalSharedTransitionApi::class)
 internal sealed interface Placement {
   /** On screen, active record, no animation. */
   data object Settled : Placement
@@ -73,7 +71,7 @@ internal sealed interface Placement {
  * stops holding, a cached host would render stale.
  */
 @Stable
-@OptIn(ExperimentalSharedTransitionApi::class, ExperimentalCircuitApi::class)
+@OptIn(ExperimentalCircuitApi::class)
 internal class RecordHost<T : NavArgument>(
   private val record: T,
   private val content: @Composable ((T) -> Unit),

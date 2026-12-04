@@ -3,7 +3,6 @@
 package com.slack.circuitx.gesturenavigation
 
 import androidx.compose.animation.AnimatedVisibilityScope
-import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.core.EaseOutQuint
 import androidx.compose.animation.core.ExperimentalTransitionApi
 import androidx.compose.animation.core.LinearEasing
@@ -410,7 +409,7 @@ private class RecordSlot<T : NavArgument>(
  * @param event the event being animated, or null when settled.
  */
 @Composable
-@OptIn(ExperimentalTransitionApi::class, ExperimentalSharedTransitionApi::class)
+@OptIn(ExperimentalTransitionApi::class)
 private fun <T : NavArgument> Transition<NavStackList<T>>.Content(
   event: AnimatedNavEvent?,
   layoutState: SubcomposeLayoutState,
@@ -516,7 +515,7 @@ private class TransitionParams(
  * are created here, in the outer composition, so they stay registered with the parent [Transition].
  */
 @Composable
-@OptIn(ExperimentalTransitionApi::class, ExperimentalSharedTransitionApi::class)
+@OptIn(ExperimentalTransitionApi::class)
 private fun <T : NavArgument> Transition<NavStackList<T>>.rememberTransitionParams(
   settled: Boolean,
   style: TransitionStyle,
@@ -834,7 +833,7 @@ private fun fadeBy(alpha: State<Float>): Placeable.PlacementScope.(Placeable, In
  * handed to the record's [RecordHost] and read by its slot content during measure.
  */
 @Composable
-@OptIn(ExperimentalTransitionApi::class, ExperimentalSharedTransitionApi::class)
+@OptIn(ExperimentalTransitionApi::class)
 private fun <T : NavArgument> Transition<NavStackList<T>>.recordVisibilityScope(
   navArg: T
 ): AnimatedVisibilityScope {

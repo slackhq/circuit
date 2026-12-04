@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 import androidx.window.core.layout.computeWindowSizeClass
 import com.slack.circuit.runtime.navigation.NavArgument
@@ -253,6 +254,12 @@ public class PaneScene(
 }
 
 /**
+ * The window width from which the default [PaneWindow] fits two panes. It is Material's expanded
+ * width class.
+ */
+internal val DefaultMinSplitWidth: Dp = WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND.dp
+
+/**
  * Creates a [PaneWindow] of [size] with Material's pane guidance for [windowSize] and the hinges
  * that Material adaptive reports for the current window.
  *
@@ -260,10 +267,16 @@ public class PaneScene(
  * @param windowSize The size that decides the size class and the pane count. Pass the size of the
  *   whole window when navigation outside the decoration, like a rail or a bottom bar, makes the
  *   decoration smaller than the window.
+ * @param minSplitWidth The width of [windowSize] from which the window fits two panes. See the
+ *   [PaneWindow] function.
  */
 @ExperimentalCircuitAdaptiveApi
 @Composable
-public fun rememberPaneWindow(size: DpSize, windowSize: DpSize = size): PaneWindow {
+public fun rememberPaneWindow(
+  size: DpSize,
+  windowSize: DpSize = size,
+  minSplitWidth: Dp = DefaultMinSplitWidth,
+): PaneWindow {
   val density = LocalDensity.current
   val hinges =
     currentWindowAdaptiveInfoV2().windowPosture.separatingVerticalHingeBounds.map { bounds ->
@@ -271,7 +284,9 @@ public fun rememberPaneWindow(size: DpSize, windowSize: DpSize = size): PaneWind
         DpRect(bounds.left.toDp(), bounds.top.toDp(), bounds.right.toDp(), bounds.bottom.toDp())
       }
     }
-  return remember(size, windowSize, hinges) { PaneWindow(size, hinges, windowSize) }
+  return remember(size, windowSize, hinges, minSplitWidth) {
+    PaneWindow(size, hinges, windowSize, minSplitWidth)
+  }
 }
 
 /**
@@ -281,10 +296,17 @@ public fun rememberPaneWindow(size: DpSize, windowSize: DpSize = size): PaneWind
  * scaffold directive: one pane below the expanded width class, two from it, and three from the
  * large width class.
  *
+ * [minSplitWidth] moves the width where one pane becomes two. A [windowSize] narrower than it gets
+ * one pane. A [windowSize] at least as wide gets two panes, or the directive's count if that is
+ * more. [PaneWindow.sizeClass] and [PaneWindow.preferredPaneWidth] do not change, so a strategy
+ * still checks the height and still uses Material's pane width.
+ *
  * @param size The size of the decoration.
  * @param separatingHinges See [PaneWindow.separatingHinges].
  * @param windowSize The size that decides [PaneWindow.sizeClass] and the pane guidance. Pass the
  *   size of the whole window when navigation outside the decoration makes the decoration smaller.
+ * @param minSplitWidth The width of [windowSize] from which the window fits two panes. The default
+ *   is 840dp, Material's expanded width class.
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @ExperimentalCircuitAdaptiveApi
@@ -292,6 +314,7 @@ public fun PaneWindow(
   size: DpSize,
   separatingHinges: List<DpRect> = emptyList(),
   windowSize: DpSize = size,
+  minSplitWidth: Dp = DefaultMinSplitWidth,
 ): PaneWindow {
   val sizeClass =
     WindowSizeClass.BREAKPOINTS_V2.computeWindowSizeClass(
@@ -300,11 +323,18 @@ public fun PaneWindow(
     )
   // The directive reads only the size class here. The hinges stay in dp on the window.
   val directive = calculatePaneScaffoldDirective(WindowAdaptiveInfo(sizeClass, Posture()))
+  // With the default threshold this gives the directive's count, which is one below 840dp.
+  val maxPanes =
+    if (windowSize.width < minSplitWidth) {
+      1
+    } else {
+      maxOf(directive.maxHorizontalPartitions, 2)
+    }
   return PaneWindow(
     size = size,
     sizeClass = sizeClass,
     separatingHinges = separatingHinges,
-    maxPanes = directive.maxHorizontalPartitions,
+    maxPanes = maxPanes,
     preferredPaneWidth = directive.defaultPanePreferredWidth,
   )
 }

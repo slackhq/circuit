@@ -3,11 +3,14 @@
 package com.slack.circuitx.adaptive
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -16,10 +19,13 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.backstack.rememberSaveableBackStack
 import com.slack.circuit.foundation.Circuit
 import com.slack.circuit.foundation.CircuitCompositionLocals
+import com.slack.circuit.foundation.NavDecoration
 import com.slack.circuit.foundation.NavigableCircuitContent
 import com.slack.circuit.foundation.rememberCircuitNavigator
 import com.slack.circuit.runtime.CircuitUiState
@@ -32,7 +38,7 @@ import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.runtime.ui.ui
 import kotlin.test.Test
 
-/** Tests [rememberPaneNavigation] with its default arguments. */
+/** Tests [rememberPaneNavigation] with its default arguments and with a split width. */
 @OptIn(ExperimentalTestApi::class)
 class PaneNavigationTest {
   private data object Root : Screen
@@ -93,6 +99,93 @@ class PaneNavigationTest {
     onNodeWithText("${Detail(2)}").assertExists()
     onAllNodesWithText("${Detail(1)}").assertCountEquals(0)
     runOnIdle { check(navigator.peekBackStack() == listOf(Detail(2), Root)) }
+  }
+
+  /**
+   * Opens a detail over the root in a decoration of [width] by [height] and returns whether the
+   * panes split.
+   */
+  private fun splits(
+    width: Int,
+    height: Int,
+    minSplitWidth: Dp? = null,
+    window: (@Composable (DpSize) -> PaneWindow)? = null,
+  ): Boolean {
+    var split = false
+    runComposeUiTest {
+      lateinit var panes: PaneNavigation
+      setContent {
+        CircuitCompositionLocals(circuit) {
+          // Taller than the test window, so the decoration gets the full device height
+          Box(Modifier.requiredSize(width.dp, height.dp)) {
+            val backStack = rememberSaveableBackStack(Root)
+            val navigator = rememberCircuitNavigator(backStack) {}
+            val paneHost = remember { PaneHost() }
+            panes =
+              when {
+                minSplitWidth == null -> rememberPaneNavigation(navigator, host = paneHost)
+                window == null ->
+                  rememberPaneNavigation(navigator, host = paneHost, minSplitWidth = minSplitWidth)
+                else ->
+                  rememberPaneNavigation(
+                    navigator,
+                    host = paneHost,
+                    minSplitWidth = minSplitWidth,
+                    window = window,
+                  )
+              }
+            NavigableCircuitContent(panes.navigator, backStack, decoration = panes.decoration)
+          }
+        }
+      }
+      runOnIdle { panes.navigator.goTo(Detail(1)) }
+      onNodeWithText("${Detail(1)}").assertExists()
+      runOnIdle { split = panes.host.isSplit }
+    }
+    return split
+  }
+
+  @Test
+  fun minSplitWidthMovesTheSplit() {
+    // The threshold itself
+    check(!splits(699, 900, minSplitWidth = 700.dp))
+    check(splits(700, 900, minSplitWidth = 700.dp))
+    // An iPad mini in portrait splits with the override and stays single with the default
+    check(splits(744, 1133, minSplitWidth = 700.dp))
+    check(!splits(744, 1133))
+  }
+
+  @Test
+  fun customWindowIgnoresMinSplitWidth() {
+    check(!splits(744, 1133, minSplitWidth = 700.dp, window = { rememberPaneWindow(it) }))
+  }
+
+  @Test
+  fun minSplitWidthKeepsTheDecorationAcrossRecompositions() = runComposeUiTest {
+    var tick by mutableStateOf(0)
+    var minSplitWidth by mutableStateOf(700.dp)
+    val decorations = mutableListOf<NavDecoration>()
+    setContent {
+      CircuitCompositionLocals(circuit) {
+        Box(Modifier.size(744.dp, 1133.dp)) {
+          // Reads the tick, so a new tick recomposes this content
+          BasicText("tick $tick")
+          val backStack = rememberSaveableBackStack(Root)
+          val navigator = rememberCircuitNavigator(backStack) {}
+          val panes = rememberPaneNavigation(navigator, minSplitWidth = minSplitWidth)
+          SideEffect { decorations += panes.decoration }
+          NavigableCircuitContent(panes.navigator, backStack, decoration = panes.decoration)
+        }
+      }
+    }
+    tick++
+    onNodeWithText("tick 1").assertExists()
+    runOnIdle {
+      check(decorations.size > 1)
+      check(decorations.all { it === decorations.first() })
+    }
+    minSplitWidth = 840.dp
+    runOnIdle { check(decorations.last() !== decorations.first()) }
   }
 
   @Test

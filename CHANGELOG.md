@@ -4,7 +4,13 @@ Changelog
 Unreleased
 ----------
 
+### Enhancements
+
 - **circuitx-adaptive:** Add `minSplitWidth` to `rememberPaneNavigation`, `rememberPaneWindow`, and `PaneWindow`, so a window narrower than 840dp can split into two panes. For example, `rememberPaneNavigation(navigator, minSplitWidth = 700.dp)` splits an iPad mini in portrait.
+
+### Changed
+
+- Update to Kotlin `2.5.0`.
 
 0.40.0
 ------

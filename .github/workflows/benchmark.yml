@@ -27,29 +27,29 @@ jobs:
       AVD_ARCH: 'x86'
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           lfs: 'true'
           persist-credentials: false
 
       - name: Check LFS files
-        uses: actionsdesk/lfs-warning@v3.3
+        uses: ppremk/lfs-warning@v3.3
 
       - name: Install JDK
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@v6.3.0
         with:
           distribution: 'zulu'
           java-version: '27'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@v6.4.1
 
       - name: Build benchmark
         id: gradle
         run: ./gradlew :samples:star:apk:assembleBenchmarkRelease :samples:star:benchmark:compileBenchmarkReleaseSources
 
       - name: AVD cache
-        uses: actions/cache@v6
+        uses: actions/cache@v6.1.0
         id: avd-cache
         with:
           path: |
@@ -59,7 +59,7 @@ jobs:
 
       - name: create AVD and generate snapshot for caching
         if: steps.avd-cache.outputs.cache-hit != 'true'
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@v2.38.0
         with:
           api-level: ${{ env.API_LEVEL }}
           target: ${{ env.AVD_TARGET }}
@@ -70,7 +70,7 @@ jobs:
           script: echo "Generated AVD snapshot for caching."
 
       - name: Run benchmarks
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@v2.38.0
         with:
           api-level: ${{ env.API_LEVEL }}
           target: ${{ env.AVD_TARGET }}
@@ -81,7 +81,7 @@ jobs:
           script: ./gradlew :samples:star:benchmark:connectedBenchmarkReleaseAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.slack.circuit.sample.star.benchmark.NestedContentListBenchmark
 
       - name: Upload build reports
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: reports-benchmark
           path: |

@@ -14,6 +14,9 @@ on:
       - 'releases*'
   merge_group:
 
+permissions:
+  contents: read
+
 concurrency:
   group: 'ci-${{ github.event.merge_group.head_ref || github.head_ref }}-${{ github.workflow }}'
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
@@ -204,6 +207,11 @@ jobs:
 
   snapshots:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # lfs-warning labels and comments on the pull request when it finds a large file
+      pull-requests: write
+      issues: write
     env:
       GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 

@@ -5,6 +5,9 @@ on:
     - cron: "0 8 * * *" # 8am daily
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   renovate:
     runs-on: ubuntu-latest

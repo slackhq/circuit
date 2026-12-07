@@ -27,6 +27,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Install JDK
         uses: actions/setup-java@v6
@@ -51,6 +53,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           lfs: 'true'
+          persist-credentials: false
 
       - name: Install JDK
         uses: actions/setup-java@v6
@@ -156,6 +159,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           lfs: 'true'
+          persist-credentials: false
 
       - name: Install JDK
         uses: actions/setup-java@v6
@@ -220,6 +224,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           lfs: 'true'
+          persist-credentials: false
 
       - name: Check LFS files
         uses: actionsdesk/lfs-warning@v3.3
@@ -291,6 +296,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Install JDK
         uses: actions/setup-java@v6

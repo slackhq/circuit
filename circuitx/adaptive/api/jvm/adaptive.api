@@ -57,6 +57,7 @@ public final class com/slack/circuitx/adaptive/PaneHost {
 	public fun <init> ()V
 	public final fun getDetailRoot ()Lcom/slack/circuit/runtime/screen/Screen;
 	public final fun getDraggedSplit ()Lcom/slack/circuitx/adaptive/PaneSplit;
+	public final fun getNavigatingPane ()Lcom/slack/circuitx/adaptive/PanePosition;
 	public final fun getPaneCount ()I
 	public final fun getPlaceholder ()Lkotlin/jvm/functions/Function2;
 	public final fun getScene ()Lcom/slack/circuitx/adaptive/PaneScene;
@@ -80,6 +81,7 @@ public final class com/slack/circuitx/adaptive/PaneNavDecoration : com/slack/cir
 	public fun <init> (Lcom/slack/circuitx/adaptive/PaneStrategy;Lcom/slack/circuit/foundation/NavDecoration;Lcom/slack/circuitx/adaptive/PaneHost;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Landroidx/compose/animation/core/FiniteAnimationSpec;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function2;)V
 	public synthetic fun <init> (Lcom/slack/circuitx/adaptive/PaneStrategy;Lcom/slack/circuit/foundation/NavDecoration;Lcom/slack/circuitx/adaptive/PaneHost;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Landroidx/compose/animation/core/FiniteAnimationSpec;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function2;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun DecoratedContent (Lcom/slack/circuit/runtime/navigation/NavStackList;Lcom/slack/circuit/runtime/Navigator;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;I)V
+	public fun DecoratedContent (Lcom/slack/circuit/runtime/navigation/NavStackList;Lcom/slack/circuit/runtime/Navigator;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;I)V
 }
 
 public final class com/slack/circuitx/adaptive/PaneNavigation {

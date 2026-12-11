@@ -72,8 +72,13 @@ import com.slack.circuit.runtime.presenter.presenterOf
 import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.runtime.ui.ui
 import com.slack.circuit.sharedelements.SharedElementTransitionLayout
+import com.slack.circuitx.navigation.intercepting.InterceptedResult
 import com.slack.circuitx.navigation.intercepting.InterceptingNavigator
+import com.slack.circuitx.navigation.intercepting.NavigationContext
+import com.slack.circuitx.navigation.intercepting.NavigationInterceptor
 import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 /** Renders real Circuit navigation through [PaneNavDecoration] at phone and wide window sizes. */
 @OptIn(
@@ -123,9 +128,20 @@ class PaneNavDecorationTest {
   private val tabletListPaneWidth = 360.dp
   private val RailWidth = 72.dp
 
+  /** The navigator that each screen's presenter got. */
+  private val recordNavigators = mutableMapOf<Screen, Navigator>()
+  /** How many presenters each screen got. */
+  private val presenterCreations = mutableMapOf<Screen, Int>()
+  /** [PaneHost.navigatingPane] at each `goTo`, oldest first. */
+  private val navigatingPanes = mutableListOf<PanePosition?>()
+
   private val circuit =
     Circuit.Builder()
-      .addPresenterFactory { screen, _, _ -> presenterOf { TestState(screen) } }
+      .addPresenterFactory { screen, navigator, _ ->
+        recordNavigators[screen] = navigator
+        presenterCreations[screen] = presenterCreations.getOrElse(screen) { 0 } + 1
+        presenterOf { TestState(screen) }
+      }
       .addUiFactory { _, _ -> ui<TestState> { state, modifier -> TestUi(state.screen, modifier) } }
       .build()
 
@@ -179,7 +195,10 @@ class PaneNavDecorationTest {
             val circuitNavigator = rememberCircuitNavigator(backStack) {}
             navigator =
               remember(circuitNavigator) {
-                InterceptingNavigator(circuitNavigator, listOf(PaneReplaceInterceptor(host)))
+                InterceptingNavigator(
+                  circuitNavigator,
+                  listOf(NavigatingPaneRecorder(), PaneReplaceInterceptor(host)),
+                )
               }
             val decoration = remember {
               PaneNavDecoration(
@@ -199,6 +218,47 @@ class PaneNavDecorationTest {
         }
       }
     }
+  }
+
+  private inner class NavigatingPaneRecorder : NavigationInterceptor {
+    override fun goTo(screen: Screen, navigationContext: NavigationContext): InterceptedResult {
+      navigatingPanes += host.navigatingPane
+      return NavigationInterceptor.Skipped
+    }
+  }
+
+  @Test
+  fun eachPaneReportsWhereItsNavigationComesFrom() = runComposeUiTest {
+    windowSize = tablet
+    setNavContent(Root)
+    runOnIdle { navigator.goTo(Detail(1)) }
+    waitForIdle()
+    navigatingPanes.clear()
+
+    runOnIdle { recordNavigators.getValue(Root).goTo(Detail(2)) }
+    waitForIdle()
+    runOnIdle { recordNavigators.getValue(Detail(2)).goTo(Stacked(1)) }
+
+    // The replace interceptor's rewrite goes through the chain again from the list.
+    assertEquals(
+      listOf<PanePosition?>(PanePosition.Start, PanePosition.Start, PanePosition.End),
+      navigatingPanes,
+    )
+    assertNull(host.navigatingPane)
+  }
+
+  @Test
+  fun aRecordThatMovesPanesKeepsItsPresenter() = runComposeUiTest {
+    windowSize = tablet
+    setNavContent(Root)
+    assertLabel("root", PaneRole.Primary, taps = 0)
+
+    windowSize = phone
+    assertLabel("root", PaneRole.Single, taps = 0)
+    windowSize = tablet
+    assertLabel("root", PaneRole.Primary, taps = 0)
+
+    assertEquals(1, presenterCreations[Root])
   }
 
   private fun testWindow(size: DpSize): PaneWindow {

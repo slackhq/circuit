@@ -323,7 +323,7 @@ public fun <R : Record> NavigableCircuitContent(
       args = activeContentProviders,
       navigator = navigator,
       modifier = modifier,
-    ) { provider ->
+    ) { provider, recordNavigator ->
       val record = provider.record
 
       // Remember the `providedValues` lookup because this composition can live longer than
@@ -347,7 +347,7 @@ public fun <R : Record> NavigableCircuitContent(
         LocalAnsweringResultHandler provides localResultHandler,
         *providedLocals,
       ) {
-        provider.content(record, contentProviderState)
+        provider.content(record, contentProviderState, recordNavigator)
       }
     }
   }
@@ -412,7 +412,7 @@ public class AnsweringResultNavigator<R : Record>(
 @Immutable
 public class RecordContentProvider<R : Record>(
   public val record: R,
-  internal val content: @Composable (R, ContentProviderState<R>) -> Unit,
+  internal val content: @Composable (R, ContentProviderState<R>, Navigator) -> Unit,
 ) : NavArgument by record {
 
   override fun equals(other: Any?): Boolean {
@@ -526,7 +526,8 @@ public class ContentProviderState<R : Record>(
 
 @OptIn(ExperimentalCircuitApi::class)
 private fun <R : Record> createRecordContent(onActive: () -> Unit, onDispose: () -> Unit) =
-  movableContentOf<R, ContentProviderState<R>> { record, contentProviderState ->
+  movableContentOf<R, ContentProviderState<R>, Navigator> { record, contentProviderState, navigator
+    ->
     with(contentProviderState) {
       val registry = recordRetainedValuesStoreRegistry
       if (registry != null) {
@@ -541,7 +542,7 @@ private fun <R : Record> createRecordContent(onActive: () -> Unit, onDispose: ()
           }
         }
       }
-      val body: @Composable () -> Unit = { RecordContent(record, contentProviderState) }
+      val body: @Composable () -> Unit = { RecordContent(record, contentProviderState, navigator) }
       if (registry != null) {
         // Scope retain {} calls within the record's content to the record itself.
         registry.LocalRetainedValuesStoreProvider(record.registryKey, body)
@@ -558,7 +559,11 @@ private fun <R : Record> createRecordContent(onActive: () -> Unit, onDispose: ()
 
 @OptIn(ExperimentalCircuitApi::class)
 @Composable
-private fun <R : Record> RecordContent(record: R, contentProviderState: ContentProviderState<R>) {
+private fun <R : Record> RecordContent(
+  record: R,
+  contentProviderState: ContentProviderState<R>,
+  navigator: Navigator,
+) {
   with(contentProviderState) {
     saveableStateHolder.SaveableStateProvider(record.registryKey) {
       // Provides a RetainedStateRegistry that is maintained independently for each record while
@@ -582,7 +587,7 @@ private fun <R : Record> RecordContent(record: R, contentProviderState: ContentP
         ) {
           CircuitContent(
             screen = record.screen,
-            navigator = lastNavigator,
+            navigator = navigator,
             circuit = lastCircuit,
             unavailableContent = lastUnavailableRoute,
             key = record.key,

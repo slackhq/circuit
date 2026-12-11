@@ -33,7 +33,13 @@ import com.slack.circuitx.navigation.intercepting.NavigationInterceptor.Companio
  * PaneReplaceInterceptor(host) { open, incoming -> open is ListDetail && incoming is ListDetail }
  * ```
  *
- * A detail that pushes more screens of its own class can return false to stack them.
+ * A detail that pushes more screens of its own class can return false to stack them. To replace
+ * only for screens opened from the list, read [PaneHost.navigatingPane]:
+ * ```kotlin
+ * PaneReplaceInterceptor(host) { open, incoming ->
+ *   host.navigatingPane == PanePosition.Start && open::class == incoming::class
+ * }
+ * ```
  *
  * The pops and the push go out as one [InterceptedResult.RewriteAll], so the decoration never
  * renders the stack between them.

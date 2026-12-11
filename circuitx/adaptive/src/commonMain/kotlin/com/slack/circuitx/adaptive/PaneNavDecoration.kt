@@ -131,12 +131,24 @@ public class PaneNavDecoration(
   /** The window insets that the outer panes cover. Tests replace it, as they have no insets. */
   internal var safeDrawingInsets: @Composable () -> WindowInsets = { WindowInsets.safeDrawing }
 
+  /** Shows the records without [PaneHost.navigatingPane], as every record gets [navigator]. */
   @Composable
   override fun <T : NavArgument> DecoratedContent(
     args: NavStackList<T>,
     navigator: Navigator,
     modifier: Modifier,
     content: @Composable (T) -> Unit,
+  ) {
+    DecoratedContent(args, navigator, modifier) { arg: T, _: Navigator -> content(arg) }
+  }
+
+  /** Gives each record a navigator that sets [PaneHost.navigatingPane] while its calls run. */
+  @Composable
+  override fun <T : NavArgument> DecoratedContent(
+    args: NavStackList<T>,
+    navigator: Navigator,
+    modifier: Modifier,
+    content: @Composable (arg: T, navigator: Navigator) -> Unit,
   ) {
     BoxWithConstraints(modifier) {
       // ---- 1. Describe the window ----
@@ -317,7 +329,7 @@ public class PaneNavDecoration(
                   // A pane that sizes itself keeps the width of its content, so nothing here may
                   // fill it.
                   StaticPane(PaneRole.Primary, fillWidth = !primarySizesItself) {
-                    content(panes.primary)
+                    content(panes.primary, PaneRecordNavigator(navigator, panes.primary.key, host))
                   }
                 }
               }
@@ -331,7 +343,10 @@ public class PaneNavDecoration(
               ) {
                 paneContainer(PanePosition.Middle) {
                   StaticPane(panes.roleOf(panes.secondary), fillWidth = true) {
-                    content(panes.secondary)
+                    content(
+                      panes.secondary,
+                      PaneRecordNavigator(navigator, panes.secondary.key, host),
+                    )
                   }
                 }
               }
@@ -370,7 +385,9 @@ public class PaneNavDecoration(
                   PanePosition.Single
                 }
               paneContainer(position) {
-                delegate.DecoratedContent(paneArgs, navigator, Modifier.fillMaxSize()) { arg ->
+                delegate.DecoratedContent(paneArgs, navigator, Modifier.fillMaxSize()) {
+                  arg,
+                  recordNavigator ->
                   when (arg) {
                     is PaneArg.Record -> {
                       // The start and middle panes show their records. The delegate can still ask
@@ -379,7 +396,10 @@ public class PaneNavDecoration(
                         // Each entry keeps the role it had in its own stack, so a detail animating
                         // out keeps its chrome while a replacement animates in.
                         CompositionLocalProvider(LocalPaneRole provides arg.role) {
-                          content(arg.record)
+                          content(
+                            arg.record,
+                            PaneRecordNavigator(recordNavigator, arg.record.key, host),
+                          )
                         }
                       }
                     }

@@ -21,6 +21,10 @@ import com.slack.circuit.runtime.navigation.NavStackList
  *   record share the same saved and retained state keys.
  * - Only the current record is active by default. A decoration that shows other records must set
  *   their lifecycle with [ProvideRecordLifecycle] around `content`, or they stay paused.
+ * - Each record gets the navigator that the decoration passes with it to `content`. A decoration
+ *   may wrap the navigator it was given, like to tell which pane a navigation comes from, and the
+ *   wrapper must forward every call. A record whose navigator is no longer equal to the last one
+ *   gets a new presenter.
  * - A decoration may wrap its arguments in another [NavArgument] type, or add arguments that have
  *   no record, before it passes them to another decoration. It must then map each one back to the
  *   original argument when it calls `content`.
@@ -44,4 +48,24 @@ public interface NavDecoration {
     modifier: Modifier,
     content: @Composable (T) -> Unit,
   )
+
+  /**
+   * Renders decorated content for the current navigation state, passing each record the navigator
+   * it gets. `NavigableCircuitContent` calls this one. By default every record gets [navigator].
+   *
+   * @param T The type of navigation argument that extends NavArgument
+   * @param args The current navigation stack.
+   * @param navigator The current navigator instance.
+   * @param modifier The modifier to be applied to the decorated content.
+   * @param content The content for a given navigation argument, and the navigator it gets.
+   */
+  @Composable
+  public fun <T : NavArgument> DecoratedContent(
+    args: NavStackList<T>,
+    navigator: Navigator,
+    modifier: Modifier,
+    content: @Composable (arg: T, navigator: Navigator) -> Unit,
+  ) {
+    DecoratedContent(args, navigator, modifier) { arg: T -> content(arg, navigator) }
+  }
 }

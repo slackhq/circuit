@@ -194,6 +194,15 @@ public class PaneHost {
   public var draggedSplit: PaneSplit? by mutableStateOf(null)
 
   /**
+   * The pane of the record whose navigator is making the current call, from the layout of the last
+   * composition. An interceptor reads it to tell a navigation from the list apart from one from the
+   * detail beside it. It is null outside such a call, like for system back or a navigator that
+   * belongs to no record.
+   */
+  public var navigatingPane: PanePosition? = null
+    internal set
+
+  /**
    * The strategy and the window of the last composition. [PaneReplaceInterceptor] asks this
    * strategy for the scene of the stack it is called with, so it never works from the scene of an
    * older stack. Both are null before the first composition.

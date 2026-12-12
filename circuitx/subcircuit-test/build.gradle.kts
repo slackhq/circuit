@@ -21,14 +21,16 @@ kotlin {
   iosArm64()
   iosSimulatorArm64()
   macosArm64()
+  // The subcircuit test compilation already uses circuitx-subcircuit-test.
+  val webModuleName = "circuitx-subcircuit-testing"
   js {
-    outputModuleName = property("POM_ARTIFACT_ID").toString()
+    outputModuleName = webModuleName
     browser()
     binaries.executable()
   }
   @OptIn(ExperimentalWasmDsl::class)
   wasmJs {
-    outputModuleName = property("POM_ARTIFACT_ID").toString()
+    outputModuleName = webModuleName
     browser()
     binaries.executable()
   }

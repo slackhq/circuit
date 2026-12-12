@@ -1,11 +1,18 @@
 // Copyright (C) 2022 Slack Technologies, LLC
 // SPDX-License-Identifier: Apache-2.0
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
   kotlin("jvm")
   alias(libs.plugins.ksp)
   id("circuit.base")
   id("circuit.publish")
 }
+
+// KCT requires Java 17. Keep the published processor targeting Java 11.
+tasks.compileTestJava { options.release.set(17) }
+
+tasks.compileTestKotlin { compilerOptions.jvmTarget.set(JvmTarget.JVM_17) }
 
 dependencies {
   compileOnly(libs.ksp.api)

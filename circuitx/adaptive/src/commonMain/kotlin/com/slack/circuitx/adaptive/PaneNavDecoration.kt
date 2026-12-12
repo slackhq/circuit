@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.slack.circuitx.adaptive
 
-import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.SnapSpec
 import androidx.compose.animation.core.Spring
@@ -809,7 +808,6 @@ internal val DefaultPaneAnimationSpec: FiniteAnimationSpec<Float> =
  *
  * @param fillWidth False for a pane that sizes itself, which must keep the width of its content.
  */
-@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 private fun StaticPane(role: PaneRole, fillWidth: Boolean, content: @Composable () -> Unit) {
   val fill =

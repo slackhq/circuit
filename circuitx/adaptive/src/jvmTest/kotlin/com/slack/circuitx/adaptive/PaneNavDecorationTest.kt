@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.slack.circuitx.adaptive
 
-import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -79,7 +78,6 @@ import kotlin.test.Test
 @OptIn(
   ExperimentalTestApi::class,
   ExperimentalCircuitApi::class,
-  ExperimentalSharedTransitionApi::class,
 )
 class PaneNavDecorationTest {
   private data object Root : Screen

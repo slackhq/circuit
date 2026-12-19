@@ -2,7 +2,7 @@
 agp = "9.5.3"
 android-compileSdk = "37.2"
 android-targetSdk = "37"
-androidx-activity = "1.13.0"
+androidx-activity = "1.13.1"
 androidx-annotation = "1.11.0"
 androidx-appcompat = "1.8.0"
 androidx-browser = "1.10.0"

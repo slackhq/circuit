@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/rickclephas/KMP-NativeCoroutines.git",
       "state" : {
-        "branch" : "master",
-        "revision" : "e4b66be72f3e904b8fa096ac255486c81bacce5f"
+        "revision" : "fb166e0b8a600c28d8b4e91361d7c52438867b57",
+        "version" : "1.0.8"
       }
     },
     {

@@ -189,6 +189,7 @@ class PetDetailUiTest {
     composeTestRule.run {
       setTestContent(circuit) { ContentWithOverlays { PetDetail(success) } }
 
+      waitForDescription("Their Foster Parent Says:")
       val photoPane = onNodeWithTag(COMPACT_PHOTO_PANE_TAG).assertIsDisplayed()
       val detailsPane = onNodeWithTag(COMPACT_DETAILS_PANE_TAG).assertIsDisplayed()
       val close = onNodeWithTag(COMPACT_CLOSE_TAG).assertIsDisplayed()
@@ -236,10 +237,7 @@ class PetDetailUiTest {
     composeTestRule.run {
       setTestContent(circuit) { ContentWithOverlays { PetDetail(success) } }
 
-      // Markdown parsing runs off the main thread, so wait for its rendered content first.
-      waitUntil(timeoutMillis = 5_000) {
-        onAllNodesWithText(descriptionParagraph).fetchSemanticsNodes().isNotEmpty()
-      }
+      waitForDescription(descriptionParagraph)
       onNodeWithTag(FULL_BIO_TAG).performScrollTo().assertIsDisplayed()
     }
   }
@@ -268,6 +266,7 @@ class PetDetailUiTest {
       onNodeWithTag(COMPACT_DETAILS_PANE_TAG).assertDoesNotExist()
       onNodeWithTag(COMPACT_CLOSE_TAG).assertDoesNotExist()
       onNodeWithTag(PET_NAME_TAG).assertIsDisplayed()
+      waitForDescription("Baxter is very sweet.")
       onNodeWithTag(DESCRIPTION_TAG).assertIsDisplayed()
     }
   }
@@ -343,5 +342,12 @@ private fun ComposeContentTestRule.setTestContent(
     PreviewSharedElementTransitionLayout {
       CircuitCompositionLocals(circuit, CircuitSaver.NoOp) { content() }
     }
+  }
+}
+
+private fun ComposeContentTestRule.waitForDescription(text: String) {
+  // Markdown parsing runs off the main thread, so wait for its rendered content first.
+  waitUntil(timeoutMillis = 5_000) {
+    onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
   }
 }

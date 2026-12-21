@@ -94,12 +94,14 @@ public fun CircuitContent(
 ) {
   val parent = LocalCircuitContext.current
   val record = LocalNavStackRecord.current
+  @OptIn(InternalCircuitApi::class) val navStackHost = LocalNavStackHost.current
   @OptIn(InternalCircuitApi::class)
   val context =
-    remember(screen, navigator, circuit, parent, record) {
+    remember(screen, navigator, circuit, parent, record, navStackHost) {
       CircuitContext(parent).also {
         it.circuit = circuit
         it.putTag(record?.let(::NavStackRecordTag))
+        it.putTag(navStackHost?.let(::NavStackHostTag))
       }
     }
   CompositionLocalProvider(LocalCircuitContext provides context) {
@@ -119,7 +121,8 @@ internal fun CircuitContent(
 ) {
   val eventListener = rememberEventListener(screen, context, factory = circuit.eventListenerFactory)
   // A DisposableEffect only runs for a composition that is applied. A composition that throws is
-  // abandoned, so the listener's disposal follows the remembered value instead.
+  // abandoned, so the listener's disposal follows the remembered value instead. The same value
+  // tells the listener when its composition is applied.
   remember(eventListener, screen, context) { EventListenerLifecycle(eventListener) }
 
   val presenter = rememberPresenter(screen, navigator, context, eventListener, circuit::presenter)
@@ -258,11 +261,15 @@ public inline fun rememberUi(
   }
 
 /**
- * Disposes [listener] when its content leaves the composition, and when the composition that
- * created it is abandoned before it is applied, such as when a presenter throws.
+ * Tells [listener] when the composition that created it is applied. Disposes [listener] when its
+ * content leaves the composition, and when that composition is abandoned before it is applied, such
+ * as when a presenter throws.
  */
 private class EventListenerLifecycle(private val listener: EventListener) : RememberObserver {
-  override fun onRemembered() {}
+  @OptIn(InternalCircuitApi::class)
+  override fun onRemembered() {
+    listener.onEnterComposition()
+  }
 
   override fun onForgotten() {
     listener.dispose()

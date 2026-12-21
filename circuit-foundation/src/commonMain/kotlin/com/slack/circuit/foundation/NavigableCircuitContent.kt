@@ -233,6 +233,7 @@ public fun <R : Record> NavigableCircuitContent(
   unavailableRoute: (@Composable (screen: Screen, modifier: Modifier) -> Unit) =
     circuit.onUnavailableContent,
 ) {
+  val navStackHost = rememberObservedNavStackHost(navigator.navStack, circuit)
   if (navigator.navStack.isEmpty) return
   /*
    * We store the RetainedStateRegistries for each back stack entry into an 'navigation content'
@@ -310,6 +311,7 @@ public fun <R : Record> NavigableCircuitContent(
           lastNavigator = navigator
           lastCircuit = circuit
           lastUnavailableRoute = unavailableRoute
+          lastNavStackHost = navStackHost
           this.recordRetainedValuesStoreRegistry = recordRetainedValuesStoreRegistry
         }
     val activeContentProviders =
@@ -498,6 +500,10 @@ public class ContentProviderState<R : Record>(
   internal var lastNavigator by mutableStateOf(navigator)
   internal var lastCircuit by mutableStateOf(circuit)
   internal var lastUnavailableRoute by mutableStateOf(unavailableRoute)
+
+  /** The host of the navigation that shows these records. Null until the first composition. */
+  @OptIn(InternalCircuitApi::class)
+  internal var lastNavStackHost by mutableStateOf<NavStackHost?>(null)
   internal var recordRetainedValuesStoreRegistry: RetainedValuesStoreRegistry? = null
 
   /** Removes all held state for a record that has permanently left the navstack. */
@@ -556,7 +562,7 @@ private fun <R : Record> createRecordContent(onActive: () -> Unit, onDispose: ()
     }
   }
 
-@OptIn(ExperimentalCircuitApi::class)
+@OptIn(ExperimentalCircuitApi::class, InternalCircuitApi::class)
 @Composable
 private fun <R : Record> RecordContent(record: R, contentProviderState: ContentProviderState<R>) {
   with(contentProviderState) {
@@ -578,6 +584,7 @@ private fun <R : Record> RecordContent(record: R, contentProviderState: ContentP
           }
         CompositionLocalProvider(
           LocalNavStackRecord provides record,
+          LocalNavStackHost provides lastNavStackHost,
           LocalRecordLifecycle provides lifecycle,
           LocalRecordLifecycleState provides RecordLifecycleState.Set,
         ) {

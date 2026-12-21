@@ -105,6 +105,7 @@ internal constructor(
   }
 
   /** Receives each [RouteEvent] with the tree after it. */
+  @ExperimentalCircuitApi
   public fun interface Listener {
     public fun onEvent(event: RouteEvent, tree: RouteTree)
   }

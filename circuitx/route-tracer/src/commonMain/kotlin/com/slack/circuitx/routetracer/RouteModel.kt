@@ -23,6 +23,7 @@ public class ScreenLabel(
       attributes.entries.joinToString(prefix = "$name(", postfix = ")") { "${it.key}=${it.value}" }
     }
 
+  @ExperimentalCircuitApi
   public companion object {
     /** A screen that the [RouteScreenPolicy] hid. The screen keeps its position in the tree. */
     public val Hidden: ScreenLabel = ScreenLabel("(hidden)")
@@ -53,6 +54,7 @@ public class RouteTree(public val roots: List<RouteNode>) {
       roots.joinToString(" | ") { it.toPathString(attributes) }
     }
 
+  @ExperimentalCircuitApi
   public companion object {
     /** A tree with no node. */
     public val Empty: RouteTree = RouteTree(emptyList())
@@ -99,6 +101,7 @@ public class RouteRecord(
   override val children: List<RouteNode> = emptyList(),
 ) : RouteNode {
   /** Whether the content of a record is in the composition. */
+  @ExperimentalCircuitApi
   public enum class Composition {
     /** The record is in the stack and its content is not composed. */
     NotComposed,
@@ -144,6 +147,7 @@ public sealed interface RouteEvent {
    * the node that the stack is nested in, or null for a stack at the root of the tree. [transition]
    * describes the change of the current record, or is null when it did not change.
    */
+  @ExperimentalCircuitApi
   public class StackUpdated(
     override val sequence: Long,
     override val elapsedMillis: Long,
@@ -158,6 +162,7 @@ public sealed interface RouteEvent {
    * A stack left the composition. Everything nested in it is removed with it. [transition] is null
    * when the stack had no current record.
    */
+  @ExperimentalCircuitApi
   public class StackRemoved(
     override val sequence: Long,
     override val elapsedMillis: Long,
@@ -169,6 +174,7 @@ public sealed interface RouteEvent {
    * Content entered the composition. For the content of a record, [contentId] is the id of the
    * record and [parentId] is the id of its stack.
    */
+  @ExperimentalCircuitApi
   public class ContentAttached(
     override val sequence: Long,
     override val elapsedMillis: Long,
@@ -179,6 +185,7 @@ public sealed interface RouteEvent {
   ) : RouteEvent
 
   /** Content left the composition. Everything nested in it is removed with it. */
+  @ExperimentalCircuitApi
   public class ContentDetached(
     override val sequence: Long,
     override val elapsedMillis: Long,
@@ -186,6 +193,7 @@ public sealed interface RouteEvent {
   ) : RouteEvent
 
   /** A breadcrumb from [RouteTracer.mark]. It changes no node. */
+  @ExperimentalCircuitApi
   public class Mark(
     override val sequence: Long,
     override val elapsedMillis: Long,
@@ -213,6 +221,7 @@ public class RouteTransition(
    * Describes how the path from the root record to the current record changed. It does not say
    * which `Navigator` function ran. Calls in one frame arrive as one change.
    */
+  @ExperimentalCircuitApi
   public enum class Kind {
     /** The first state of a stack. */
     Initial,

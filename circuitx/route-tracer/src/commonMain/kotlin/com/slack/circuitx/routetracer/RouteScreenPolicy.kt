@@ -17,6 +17,7 @@ public fun interface RouteScreenPolicy {
   /** Returns the label to record for [screen]. Return [ScreenLabel.Hidden] to hide the screen. */
   public fun label(screen: Screen): ScreenLabel
 
+  @ExperimentalCircuitApi
   public companion object {
     /**
      * Records the simple class name of each screen and reads no field.

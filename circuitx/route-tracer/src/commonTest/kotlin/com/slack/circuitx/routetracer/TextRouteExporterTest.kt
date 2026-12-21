@@ -1,0 +1,86 @@
+// Copyright (C) 2026 Slack Technologies, LLC
+// SPDX-License-Identifier: Apache-2.0
+@file:OptIn(ExperimentalCircuitApi::class)
+
+package com.slack.circuitx.routetracer
+
+import com.slack.circuit.runtime.ExperimentalCircuitApi
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class TextRouteExporterTest {
+
+  private fun trace(maxEvents: Int = 1000): RouteTrace {
+    val clock = TestClock()
+    val recorder = testRecorder(maxEvents = maxEvents, clock = clock)
+    val outer = Any()
+    val inner = Any()
+    recorder.report(outer, "[Home]")
+    clock.millis = 12_000
+    recorder.report(outer, "Home [Inbox]")
+    clock.millis = 18_250
+    recorder.report(outer, "Home Inbox [Thread]")
+    clock.millis = 21_000
+    recorder.report(outer, "Home [Inbox] Thread")
+    val inbox = recorder.compose(outer, "Inbox")
+    recorder.report(inner, "Account [Notifications]", parent = inbox)
+    recorder.mark("tab", mapOf("name" to "Unread"))
+    clock.millis = 21_500
+    recorder.dispose(recorder.stageContent(NamedScreen("Composer"), inbox))
+    recorder.stageContent(NamedScreen("Preview"), inbox)
+    clock.millis = 21_540
+    return recorder.snapshot()
+  }
+
+  @Test
+  fun writesTheRouteAndTheDiagnostics() {
+    assertEquals(
+      """
+      Current    Home > Inbox [Account > Notifications]
+      Forward    Thread
+      Opening    Preview
+      Abandoned  Composer, 40 ms ago
+      Recent     +0.0s (none) -> Home (initial), +12.0s Home -> Inbox (push), +18.2s Inbox -> Thread (push), +21.0s Thread -> Inbox (backward), +21.0s (none) -> Notifications (initial)
+      Marks      +21.0s tab {name=Unread}
+      History    7 events
+      """
+        .trimIndent(),
+      trace().export(TextRouteExporter()),
+    )
+  }
+
+  @Test
+  fun saysHowManyEventsWereDropped() {
+    val text = trace(maxEvents = 3).export(TextRouteExporter())
+
+    assertTrue(text.endsWith("History    3 events, 4 earlier events omitted"), text)
+    assertTrue(text.startsWith("Current    Home > Inbox [Account > Notifications]\n"), text)
+  }
+
+  @Test
+  fun dropsTheOldestTransitionsToFit() {
+    val text = trace().export(TextRouteExporter(maxLength = 260))
+
+    assertTrue(text.length <= 260, text)
+    assertTrue("(none) -> Home (initial)" !in text, text)
+    assertTrue("(none) -> Notifications (initial)" in text, text)
+    assertTrue(text.contains("History    7 events"), text)
+  }
+
+  @Test
+  fun anEmptyTraceHasNoRoute() {
+    assertEquals(
+      """
+      Current    (none)
+      Forward    (none)
+      Opening    (none)
+      Abandoned  (none)
+      Recent     (none)
+      History    0 events
+      """
+        .trimIndent(),
+      testRecorder().snapshot().export(TextRouteExporter()),
+    )
+  }
+}

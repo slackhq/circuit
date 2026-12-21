@@ -316,6 +316,38 @@ class NavStackObserverTest {
     assertNotNull(first.contextFor(TestScreen).navStackHost)
   }
 
+  @Test
+  fun aCircuitWithAnotherFactoryDisposesAndReportsTheSameHost() = runComposeUiTest {
+    val observer = RecordingNavStackObserver()
+    val navStack = SaveableNavStack(TestScreen)
+    val navigator = Navigator(navStack, onRootPop = {})
+    val first = testCircuit(observer)
+    // The observer stays, and the factory that combines it with the added one is new.
+    val second = first.newBuilder().addEventListenerFactory { _, _ -> EventListener.NONE }.build()
+    var circuit by mutableStateOf(first)
+    setContent {
+      CircuitCompositionLocals(circuit) {
+        NavigableCircuitContent(
+          navigator = navigator,
+          navStack = navStack,
+          decoration = NavigatorDefaults.EmptyDecoration,
+        )
+      }
+    }
+    waitForIdle()
+    observer.log.clear()
+
+    circuit = second
+    waitForIdle()
+
+    assertEquals(1, observer.hosts().size)
+    assertEquals(observer.hosts(), observer.disposedHosts)
+    assertEquals(
+      listOf("create TestScreen", "stack disposed", "stack [TestScreen]"),
+      observer.log.filter { it.startsWith("create") || it.startsWith("stack") },
+    )
+  }
+
   private fun androidx.compose.ui.test.ComposeUiTest.setNavContent(
     circuit: Circuit,
     navigator: Navigator,
@@ -364,6 +396,9 @@ class NavStackObserverTest {
     val disposedHosts = mutableListOf<NavStackHost>()
     val contents = mutableListOf<Pair<Screen, CircuitContext>>()
 
+    /** The last state of each host that is not disposed. */
+    private val lastStacks = mutableMapOf<NavStackHost, String>()
+
     /** The distinct stack states in order. A report can repeat the previous state. */
     fun stacks(): List<String> = changes.map { it.stack }
 
@@ -379,8 +414,7 @@ class NavStackObserverTest {
       navStack: NavStackList<out NavStack.Record>?,
     ) {
       val stack = navStack?.describe() ?: "empty"
-      val last = changes.lastOrNull { it.host === host }
-      if (last?.stack == stack) {
+      if (lastStacks.put(host, stack) == stack) {
         return
       }
       changes += StackChange(host, parent, stack, navStack?.map { it.key }.orEmpty())
@@ -389,6 +423,7 @@ class NavStackObserverTest {
 
     override fun onNavStackDisposed(host: NavStackHost) {
       disposedHosts += host
+      lastStacks -= host
       log += "stack disposed"
     }
 

@@ -49,7 +49,12 @@ public interface NavStackObserver : EventListener.Factory {
   )
 
   /**
-   * Called when the [NavigableCircuitContent] that [host] identifies leaves the composition.
+   * Called when the [NavigableCircuitContent] that [host] identifies leaves the composition, or
+   * when its [Circuit] changes to one with another event listener factory.
+   *
+   * A [Circuit] with several factories combines them in one, so adding a factory makes another one.
+   * An observer that both circuits share then gets this call, followed by [onNavStackChanged] for
+   * the same [host]. The content for the new [Circuit] is created before this call.
    *
    * The order of this call and the disposal of the record content is not defined. Record content is
    * movable content, and Compose releases it apart from the rest of the composition.

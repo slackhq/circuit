@@ -6,6 +6,7 @@ Unreleased
 
 ### New
 
+- **circuitx-tracing:** New artifact for Android and desktop JVM that records Circuit screens and navigation as Perfetto trace events through AndroidX Tracing 2. `Circuit.Builder.addTracing()` records presenter and UI creation, each `present()` and `Content()` call, and state milestones for every screen. `rememberTracingNavStack()` records navigation and links each navigation to the first composition of its destination. See the [docs](https://slackhq.github.io/circuit/circuitx/tracing/).
 - **circuit-foundation:** Add `Circuit.Builder.addEventListenerFactory()`. It adds an event listener factory and keeps the ones that are already set, so several listeners can observe the same `Circuit`. `eventListenerFactory()` still replaces them all.
 - **circuit-foundation:** Add `EventListener.onBeforePresent()`, `onAfterPresent()`, `onBeforeContent()`, and `onAfterContent()`. Circuit calls them during composition around each `Presenter.present()` and `Ui.Content()` call.
 

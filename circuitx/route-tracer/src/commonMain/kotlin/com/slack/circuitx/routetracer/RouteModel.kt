@@ -138,7 +138,8 @@ public sealed interface RouteEvent {
 
   /**
    * A stack appeared or changed. [records] is the complete stack in root-first order. [parentId] is
-   * the node that the stack is nested in, or null for a stack at the root of the tree.
+   * the node that the stack is nested in, or null for a stack at the root of the tree. [transition]
+   * describes the change of the current record, or is null when it did not change.
    */
   public class StackUpdated(
     override val sequence: Long,
@@ -147,13 +148,18 @@ public sealed interface RouteEvent {
     public val parentId: String?,
     public val records: List<RouteEntry>,
     public val currentIndex: Int?,
+    public val transition: RouteTransition?,
   ) : RouteEvent
 
-  /** A stack left the composition. Everything nested in it is removed with it. */
+  /**
+   * A stack left the composition. Everything nested in it is removed with it. [transition] is null
+   * when the stack had no current record.
+   */
   public class StackRemoved(
     override val sequence: Long,
     override val elapsedMillis: Long,
     public val stackId: String,
+    public val transition: RouteTransition?,
   ) : RouteEvent
 
   /**

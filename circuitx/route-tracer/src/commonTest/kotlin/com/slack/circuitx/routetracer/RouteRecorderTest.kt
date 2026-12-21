@@ -58,7 +58,10 @@ class RouteRecorderTest {
     val recorder = testRecorder()
     recorder.report(Any(), "[A]")
 
-    val transition = recorder.snapshot().transitions.single()
+    val trace = recorder.snapshot()
+    val transition = trace.transitions.single()
+    // The event carries its transition, so a listener needs no snapshot to read it.
+    assertSame(transition, (trace.events.single() as RouteEvent.StackUpdated).transition)
     assertEquals(Kind.Initial, transition.kind)
     assertNull(transition.from)
     assertEquals("A", transition.to?.screen?.name)

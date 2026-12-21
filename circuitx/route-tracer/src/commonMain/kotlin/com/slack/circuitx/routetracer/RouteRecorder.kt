@@ -138,20 +138,13 @@ internal class RouteRecorder(
   fun stackDisposed(host: Any) = mutate {
     val state = stacks.remove(host) ?: return@mutate
     val old = tree.findNode(state.id) as? RouteStack ?: return@mutate
-    val event = RouteEvent.StackRemoved(nextSequence, elapsedMillis(), state.id)
-    old.current?.let { from ->
-      addTransition(
-        RouteTransition(
-          event.sequence,
-          event.elapsedMillis,
-          state.id,
-          from.toEntry(),
-          null,
-          Kind.Other,
-        )
-      )
-    }
-    emit(event)
+    val now = elapsedMillis()
+    val transition =
+      old.current?.let { from ->
+        RouteTransition(nextSequence, now, state.id, from.toEntry(), null, Kind.Other)
+      }
+    transition?.let(::addTransition)
+    emit(RouteEvent.StackRemoved(nextSequence, now, state.id, transition))
   }
 
   /** Stages the content of the record with [recordKey] in the stack of [host]. */
@@ -257,14 +250,14 @@ internal class RouteRecorder(
     ) {
       return
     }
-    val event =
-      RouteEvent.StackUpdated(nextSequence, elapsedMillis(), state.id, parentId, entries, index)
-    val from = old?.current?.toEntry()
-    val to = index?.let(entries::get)
-    transitionKind(old, entries.map { it.id }, index)?.let { kind ->
-      addTransition(RouteTransition(event.sequence, event.elapsedMillis, state.id, from, to, kind))
-    }
-    emit(event)
+    val now = elapsedMillis()
+    val transition =
+      transitionKind(old, entries.map { it.id }, index)?.let { kind ->
+        val from = old?.current?.toEntry()
+        RouteTransition(nextSequence, now, state.id, from, index?.let(entries::get), kind)
+      }
+    transition?.let(::addTransition)
+    emit(RouteEvent.StackUpdated(nextSequence, now, state.id, parentId, entries, index, transition))
   }
 
   /** Attaches every waiting token and stack that the tree can now hold, parents first. */

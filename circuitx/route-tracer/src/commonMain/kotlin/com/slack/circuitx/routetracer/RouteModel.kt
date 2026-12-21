@@ -172,7 +172,8 @@ public sealed interface RouteEvent {
 
   /**
    * Content entered the composition. For the content of a record, [contentId] is the id of the
-   * record and [parentId] is the id of its stack.
+   * record and [parentId] is the id of its stack. An attached record gets this event again when
+   * [available] changes.
    */
   @ExperimentalCircuitApi
   public class ContentAttached(

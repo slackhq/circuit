@@ -95,6 +95,12 @@ class RouteReplayPropertyTest {
       }
       check(bounded, reference, "seed $seed step $step")
     }
+
+    // When everything has left the composition, nothing remains, in whatever order it left.
+    tokens.shuffled(random).forEach { (first, _) -> bounded.dispose(first) }
+    hosts.forEach(bounded::stackDisposed)
+    assertEquals("", bounded.current.value.dump(), "seed $seed")
+    assertEquals(0, bounded.hostCount, "seed $seed")
   }
 
   private fun check(bounded: RouteRecorder, reference: RouteRecorder, at: String) {

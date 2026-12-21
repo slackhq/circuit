@@ -211,7 +211,8 @@ class RouteRecorderTest {
     recorder.dispose(token)
     recorder.report(host, "[A]")
 
-    assertEquals("stack s1\n  * A (NotComposed)\n", recorder.current.value.shape())
+    // Nothing used the host after the disposal, so the report starts a new stack.
+    assertEquals("stack s2\n  * A (NotComposed)\n", recorder.current.value.shape())
   }
 
   @Test
@@ -398,6 +399,62 @@ class RouteRecorderTest {
 
     recorder.dispose(replacement)
     assertEquals("stack s1\n  * A (NotComposed)\n", recorder.current.value.shape())
+  }
+
+  @Test
+  fun aReplacementThatFindsItsScreenMakesTheNodeAvailable() {
+    val recorder = testRecorder()
+    val host = Any()
+    recorder.report(host, "[A]")
+    val old = recorder.stageRecordContent(host, "A", NamedScreen("A"))
+    recorder.markUnavailable(old)
+    recorder.enter(old)
+    assertEquals("stack s1\n  * A (Unavailable)\n", recorder.current.value.shape())
+
+    // Another Circuit that has a presenter and a UI for the screen.
+    val new = recorder.stageRecordContent(host, "A", NamedScreen("A"))
+    recorder.dispose(old)
+    recorder.enter(new)
+    assertEquals("stack s1\n  * A (Composed)\n", recorder.current.value.shape())
+  }
+
+  @Test
+  fun aStackThatIsReportedAgainKeepsItsStagedContent() {
+    val recorder = testRecorder()
+    val host = Any()
+    recorder.report(host, "A [B]")
+    val old = recorder.compose(host, "B")
+    val before = recorder.current.value.dump()
+
+    // The order of one frame in which the Circuit changed.
+    val new = recorder.stageRecordContent(host, "B", NamedScreen("B"))
+    recorder.dispose(old)
+    recorder.stackDisposed(host)
+    recorder.enter(new)
+    recorder.report(host, "A [B]")
+    assertEquals(before, recorder.current.value.dump())
+  }
+
+  @Test
+  fun aHostIsReleasedWithItsLastUse() {
+    val recorder = testRecorder()
+    // The first composition of a navigation is abandoned, so its stack is never reported.
+    recorder.dispose(recorder.stageRecordContent(Any(), "A", NamedScreen("A")))
+    assertEquals(0, recorder.hostCount)
+
+    // Compose does not define whether the stack or its content is disposed first.
+    val first = Any()
+    recorder.report(first, "[A]")
+    val firstContent = recorder.compose(first, "A")
+    recorder.stackDisposed(first)
+    recorder.dispose(firstContent)
+    val second = Any()
+    recorder.report(second, "[A]")
+    val secondContent = recorder.compose(second, "A")
+    recorder.dispose(secondContent)
+    recorder.stackDisposed(second)
+    assertEquals(0, recorder.hostCount)
+    assertEquals("", recorder.current.value.dump())
   }
 
   @Test

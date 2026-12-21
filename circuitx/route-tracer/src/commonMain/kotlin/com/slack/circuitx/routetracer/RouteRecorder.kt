@@ -60,7 +60,15 @@ internal class RouteRecorder(
     require(maxTransitions > 0) { "maxTransitions must be positive" }
   }
 
+  /**
+   * The last report of one host. It lives while the stack is reported or a token refers to it. When
+   * the `Circuit` changes, the new content is staged before the old stack is disposed and before
+   * the stack is reported again. The [id] must survive that, because the ids of the records contain
+   * it.
+   */
   private class StackState(val id: String) {
+    /** The tokens for the content of records of this stack that are not disposed. */
+    val tokens = HashSet<ContentToken>()
     var parent: ContentToken? = null
     var records: List<RecordReport> = emptyList()
     var currentIndex: Int? = null
@@ -95,6 +103,10 @@ internal class RouteRecorder(
   private var listeners = emptyList<RouteTracer.Listener>()
 
   val current = MutableStateFlow(RouteTree.Empty)
+
+  /** The number of hosts that the recorder holds. Tests use it to find leaks. */
+  internal val hostCount: Int
+    get() = synchronized(lock) { stacks.size }
 
   fun addListener(listener: RouteTracer.Listener): AutoCloseable {
     synchronized(lock) { listeners = listeners + listener }
@@ -136,7 +148,12 @@ internal class RouteRecorder(
   }
 
   fun stackDisposed(host: Any) = mutate {
-    val state = stacks.remove(host) ?: return@mutate
+    val state = stacks[host] ?: return@mutate
+    state.parent = null
+    state.records = emptyList()
+    state.currentIndex = null
+    state.reported = false
+    releaseIfUnused(host, state)
     val old = tree.findNode(state.id) as? RouteStack ?: return@mutate
     val now = elapsedMillis()
     val transition =
@@ -150,9 +167,13 @@ internal class RouteRecorder(
   /** Stages the content of the record with [recordKey] in the stack of [host]. */
   fun stageRecordContent(host: Any, recordKey: String, screen: Screen): ContentToken =
     synchronized(lock) {
-      val nodeId = recordId(stackState(host).id, recordKey)
+      val state = stackState(host)
+      val nodeId = recordId(state.id, recordKey)
       val label = knownLabel(nodeId) ?: labelOf(screen)
-      ContentToken(nodeId, label, host, parent = null).also { staged += it }
+      ContentToken(nodeId, label, host, parent = null).also {
+        staged += it
+        state.tokens += it
+      }
     }
 
   /** Stages content that is nested under [parent], or that stands alone for a null [parent]. */
@@ -178,7 +199,10 @@ internal class RouteRecorder(
     previous?.let(waiting::remove)
     if (replaces && isAttached(token)) {
       // A new listener for a record whose content stays composed, such as after the navigator
-      // changed. The node keeps its state.
+      // changed. The node keeps its state, unless another Circuit changed what is available.
+      if (isAvailable(token) != token.available) {
+        emitAttached(token, tree.findStackOfRecord(token.nodeId)?.id)
+      }
       return@mutate
     }
     waiting += token
@@ -187,6 +211,12 @@ internal class RouteRecorder(
 
   /** [token] left the composition, or its first composition was abandoned. */
   fun dispose(token: ContentToken) = mutate {
+    token.stackHost?.let { host ->
+      stacks[host]?.let { state ->
+        state.tokens -= token
+        releaseIfUnused(host, state)
+      }
+    }
     if (staged.remove(token)) {
       abandoned.addLast(AbandonedScreen(token.label, elapsedMillis()))
       if (abandoned.size > MAX_ABANDONED) {
@@ -215,6 +245,20 @@ internal class RouteRecorder(
 
   private fun stackState(host: Any): StackState =
     stacks.getOrPut(host) { StackState("s${++stackCount}") }
+
+  private fun releaseIfUnused(host: Any, state: StackState) {
+    if (!state.reported && state.tokens.isEmpty()) {
+      stacks.remove(host)
+    }
+  }
+
+  /** Whether the node of the attached [token] shows available content. */
+  private fun isAvailable(token: ContentToken): Boolean =
+    when (val node = tree.findNode(token.nodeId)) {
+      is RouteRecord -> node.composition != Composition.Unavailable
+      is RouteContent -> node.available
+      else -> token.available
+    }
 
   /** Whether the tree holds a composed node for [token]. */
   private fun isAttached(token: ContentToken): Boolean {
@@ -281,20 +325,23 @@ internal class RouteRecorder(
             token.parent?.nodeId?.also { if (tree.findNode(it) == null) continue }
           }
         iterator.remove()
-        emit(
-          RouteEvent.ContentAttached(
-            nextSequence,
-            elapsedMillis(),
-            token.nodeId,
-            parentId,
-            token.label,
-            token.available,
-          )
-        )
+        emitAttached(token, parentId)
         progressed = true
       }
     } while (progressed)
   }
+
+  private fun emitAttached(token: ContentToken, parentId: String?) =
+    emit(
+      RouteEvent.ContentAttached(
+        nextSequence,
+        elapsedMillis(),
+        token.nodeId,
+        parentId,
+        token.label,
+        token.available,
+      )
+    )
 
   private fun emit(event: RouteEvent) {
     nextSequence++

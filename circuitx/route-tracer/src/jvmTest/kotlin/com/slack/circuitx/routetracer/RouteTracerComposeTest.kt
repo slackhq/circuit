@@ -334,6 +334,37 @@ class RouteTracerComposeTest {
   }
 
   @Test
+  fun aRebuiltCircuitKeepsTheTree() = assertARebuiltCircuitKeepsTheTree { circuit.newBuilder() }
+
+  /** Each build wraps the factories in another object, so foundation sees another observer. */
+  @Test
+  fun aRebuiltCircuitWithSeveralListenersKeepsTheTree() = assertARebuiltCircuitKeepsTheTree {
+    circuit.newBuilder().addEventListenerFactory { _, _ -> object : EventListener {} }
+  }
+
+  private fun assertARebuiltCircuitKeepsTheTree(builder: () -> Circuit.Builder) = runComposeUiTest {
+    val navStack = SaveableNavStack(Home).apply { push(Dashboard) }
+    val navigator = Navigator(navStack, onRootPop = {})
+    var current by mutableStateOf(builder().build())
+    setContent {
+      CircuitCompositionLocals(current) {
+        NavigableCircuitContent(
+          navigator = navigator,
+          navStack = navStack,
+          decoration = NavigatorDefaults.EmptyDecoration,
+        )
+      }
+    }
+    waitForIdle()
+    // Nested content is attached again, so the order of siblings can change.
+    val before = shape().lines().sorted()
+
+    current = builder().build()
+    waitForIdle()
+    assertEquals(before, shape().lines().sorted())
+  }
+
+  @Test
   fun addRouteTracerKeepsOtherListenerFactories() = runComposeUiTest {
     val screens = mutableListOf<Screen>()
     val withOther =

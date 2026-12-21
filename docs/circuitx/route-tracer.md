@@ -27,7 +27,8 @@ val circuit = Circuit.Builder()
 ```
 
 Navigation code does not change. The tracer finds nested `NavigableCircuitContent` and nested
-`CircuitContent` without more setup.
+`CircuitContent` without more setup. It does not see [SubCircuits](subcircuit.md), because they do
+not report to an `EventListener`.
 
 `addRouteTracer()` calls `Circuit.Builder.addEventListenerFactory()`. Call it after
 `eventListenerFactory()`, because that function replaces every factory.

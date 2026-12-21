@@ -92,10 +92,14 @@ public fun CircuitContent(
   key: Any? = screen,
 ) {
   val parent = LocalCircuitContext.current
+  val record = LocalNavStackRecord.current
   @OptIn(InternalCircuitApi::class)
   val context =
-    remember(screen, navigator, circuit, parent) {
-      CircuitContext(parent).also { it.circuit = circuit }
+    remember(screen, navigator, circuit, parent, record) {
+      CircuitContext(parent).also {
+        it.circuit = circuit
+        it.putTag(record?.let(::NavStackRecordTag))
+      }
     }
   CompositionLocalProvider(LocalCircuitContext provides context) {
     CircuitContent(screen, modifier, navigator, circuit, unavailableContent, context, key)

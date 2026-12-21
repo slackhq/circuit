@@ -3,6 +3,7 @@
 package com.slack.circuit.star
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,48 +45,56 @@ fun main() {
       )
     var darkMode by remember { mutableStateOf(false) }
     val uriHandler = remember { DesktopUriHandler() }
-    CompositionLocalProvider(LocalUriHandler provides uriHandler) {
-      CircuitCompositionLocals(appGraph.circuit) {
-        val state = rememberStarAppState(useDarkTheme = darkMode)
-        Window(
-          title = "STAR",
-          state = windowState,
-          onCloseRequest = ::exitApplication,
-          alwaysOnTop = true,
-          // In lieu of a global shortcut handler, we best-effort with this
-          // https://youtrack.jetbrains.com/issue/CMP-5337
-          onKeyEvent = { event ->
-            when (event.key) {
-              Key.W if event.isMetaPressed && event.type == KeyEventType.KeyDown -> {
-                exitApplication()
-                true
-              }
-              Key.U if event.isMetaPressed && event.type == KeyEventType.KeyDown -> {
-                darkMode = !darkMode
-                true
-              }
-              // Backpress ish
-              Key.Escape -> {
-                if (state.backStack.size > 1) {
-                  state.navigator.pop()
-                  true
-                } else {
-                  false
-                }
-              }
-              else -> false
-            }
-          },
-        ) {
-          MenuBar {
-            Menu("Data") {
-              Item("Clear app data and quit") {
-                appGraph.appDirs.clearAll()
-                exitApplication()
-              }
+    // The window's key handler needs the app state, which is created inside the window's content.
+    var appState by remember { mutableStateOf<StarAppState?>(null) }
+    Window(
+      title = "STAR",
+      state = windowState,
+      onCloseRequest = ::exitApplication,
+      alwaysOnTop = true,
+      // In lieu of a global shortcut handler, we best-effort with this
+      // https://youtrack.jetbrains.com/issue/CMP-5337
+      onKeyEvent = { event ->
+        when (event.key) {
+          Key.W if event.isMetaPressed && event.type == KeyEventType.KeyDown -> {
+            exitApplication()
+            true
+          }
+          Key.U if event.isMetaPressed && event.type == KeyEventType.KeyDown -> {
+            darkMode = !darkMode
+            true
+          }
+          // Backpress ish
+          Key.Escape -> {
+            val state = appState
+            if (state != null && state.backStack.size > 1) {
+              state.navigator.pop()
+              true
+            } else {
+              false
             }
           }
-          RetainedValuesStoreProvider { StarCircuitApp(state = state) }
+          else -> false
+        }
+      },
+    ) {
+      MenuBar {
+        Menu("Data") {
+          Item("Clear app data and quit") {
+            appGraph.appDirs.clearAll()
+            exitApplication()
+          }
+        }
+      }
+      CompositionLocalProvider(LocalUriHandler provides uriHandler) {
+        RetainedValuesStoreProvider {
+          // Must be inside the window, which provides the LifecycleOwner that Circuit's retained
+          // state registry needs.
+          CircuitCompositionLocals(appGraph.circuit) {
+            val state = rememberStarAppState(useDarkTheme = darkMode)
+            SideEffect { appState = state }
+            StarCircuitApp(state = state)
+          }
         }
       }
     }

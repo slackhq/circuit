@@ -4,6 +4,10 @@ Changelog
 Unreleased
 ----------
 
+### New
+
+- **circuit-foundation:** Add `EventListener.onBeforePresent()`, `onAfterPresent()`, `onBeforeContent()`, and `onAfterContent()`. Circuit calls them during composition around each `Presenter.present()` and `Ui.Content()` call.
+
 ### Enhancements
 
 - **circuitx-adaptive:** Add `minSplitWidth` to `rememberPaneNavigation`, `rememberPaneWindow`, and `PaneWindow`, so a window narrower than 840dp can split into two panes. For example, `rememberPaneNavigation(navigator, minSplitWidth = 700.dp)` splits an iPad mini in portrait.

@@ -150,19 +150,25 @@ public fun <UiState : CircuitUiState> CircuitContent(
         eventListener.onStartContent()
         onDispose(eventListener::onDisposeContent)
       }
+      eventListener.onBeforeContent()
       ui.Content(modifier)
+      eventListener.onAfterContent()
     } else {
       DisposableEffect(screen) {
         eventListener.onStartPresent()
         onDispose(eventListener::onDisposePresent)
       }
 
+      // The before and after callbacks run in this function's body, so they bracket the presenter
+      // and the UI on the composing thread each time this content recomposes.
+      eventListener.onBeforePresent()
       val state =
         when {
           presentWithLifecycle && presenter !is NonPausablePresenter<UiState> ->
             presenter.presentWithLifecycle()
           else -> presenter.present()
         }
+      eventListener.onAfterPresent()
 
       // TODO not sure why stateFlow + LaunchedEffect + distinctUntilChanged doesn't work here
       SideEffect { eventListener.onState(state) }
@@ -170,7 +176,9 @@ public fun <UiState : CircuitUiState> CircuitContent(
         eventListener.onStartContent()
         onDispose(eventListener::onDisposeContent)
       }
+      eventListener.onBeforeContent()
       ui.Content(state, modifier)
+      eventListener.onAfterContent()
     }
   }
 

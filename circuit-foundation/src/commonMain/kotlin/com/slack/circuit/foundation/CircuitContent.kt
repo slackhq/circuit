@@ -5,6 +5,7 @@ package com.slack.circuit.foundation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.RememberObserver
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -117,7 +118,9 @@ internal fun CircuitContent(
   key: Any? = screen,
 ) {
   val eventListener = rememberEventListener(screen, context, factory = circuit.eventListenerFactory)
-  DisposableEffect(eventListener, screen, context) { onDispose { eventListener.dispose() } }
+  // A DisposableEffect only runs for a composition that is applied. A composition that throws is
+  // abandoned, so the listener's disposal follows the remembered value instead.
+  remember(eventListener, screen, context) { EventListenerLifecycle(eventListener) }
 
   val presenter = rememberPresenter(screen, navigator, context, eventListener, circuit::presenter)
 
@@ -253,3 +256,19 @@ public inline fun rememberUi(
       eventListener.onAfterCreateUi(screen, ui, context)
     }
   }
+
+/**
+ * Disposes [listener] when its content leaves the composition, and when the composition that
+ * created it is abandoned before it is applied, such as when a presenter throws.
+ */
+private class EventListenerLifecycle(private val listener: EventListener) : RememberObserver {
+  override fun onRemembered() {}
+
+  override fun onForgotten() {
+    listener.dispose()
+  }
+
+  override fun onAbandoned() {
+    listener.dispose()
+  }
+}

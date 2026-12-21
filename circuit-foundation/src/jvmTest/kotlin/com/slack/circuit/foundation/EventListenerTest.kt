@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import app.cash.molecule.RecompositionMode.Immediate
 import app.cash.molecule.launchMolecule
+import app.cash.molecule.moleculeFlow
 import app.cash.turbine.Turbine
 import com.google.common.truth.Truth.assertThat
 import com.slack.circuit.runtime.CircuitContext
@@ -20,6 +21,7 @@ import java.time.LocalTime
 import java.time.ZoneOffset.UTC
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
@@ -79,9 +81,47 @@ class EventListenerTest {
     assertThat(listener.events.awaitItem()).isEqualTo(Event.Dispose)
     listener.events.awaitComplete()
   }
+
+  @Test
+  fun listenerIsDisposedWhenTheFirstCompositionThrows() = runTest {
+    // RecordingEventListener.Factory forgets a listener on dispose, so this test holds its own.
+    val listener = RecordingEventListener(onDispose = {})
+    val circuit =
+      Circuit.Builder()
+        .addPresenterFactory { _, _, _ -> ThrowingPresenter() }
+        .addUiFactory { _, _ -> StringUi() }
+        .eventListenerFactory { _, _ -> listener }
+        .build()
+
+    val failure = runCatching {
+      moleculeFlow(Immediate) {
+          CircuitContent(circuit = circuit, screen = TestEventListenerScreen)
+        }
+        .first()
+    }
+      .exceptionOrNull()
+
+    assertThat(failure).hasMessageThat().isEqualTo("present failed")
+    assertThat(listener.events.awaitItem()).isEqualTo(Event.Start)
+    assertThat(listener.events.awaitItem()).isEqualTo(Event.OnBeforeCreatePresenter)
+    assertThat(listener.events.awaitItem()).isEqualTo(Event.OnAfterCreatePresenter)
+    assertThat(listener.events.awaitItem()).isEqualTo(Event.OnBeforeCreateUi)
+    assertThat(listener.events.awaitItem()).isEqualTo(Event.OnAfterCreateUi)
+    assertThat(listener.events.awaitItem()).isEqualTo(Event.OnBeforePresent)
+    // The composition was never applied, so no effect ran. The listener is still disposed.
+    assertThat(listener.events.awaitItem()).isEqualTo(Event.Dispose)
+    listener.events.awaitComplete()
+  }
 }
 
 private data object TestEventListenerScreen : Screen
+
+private class ThrowingPresenter : Presenter<StringState> {
+  @Composable
+  override fun present(): StringState {
+    error("present failed")
+  }
+}
 
 private data class StringState(val value: String) : CircuitUiState
 

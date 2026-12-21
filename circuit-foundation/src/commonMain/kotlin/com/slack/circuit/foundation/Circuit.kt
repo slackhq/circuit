@@ -376,8 +376,25 @@ public class Circuit private constructor(builder: Builder) {
       defaultNavDecoration = decoration
     }
 
+    /**
+     * Sets [factory] as the only event listener factory. This replaces every factory that
+     * [addEventListenerFactory] added.
+     */
     public fun eventListenerFactory(factory: EventListener.Factory): Builder = apply {
       eventListenerFactory = factory
+    }
+
+    /**
+     * Adds [factory] and keeps the event listener factories that are already set. Adding the same
+     * instance again does nothing.
+     *
+     * The listener of each factory receives every event. Events that start work, such as
+     * [EventListener.onBeforePresent], reach the listeners in the order their factories were added.
+     * Events that end work, such as [EventListener.onAfterPresent] and [EventListener.dispose],
+     * reach them in reverse order.
+     */
+    public fun addEventListenerFactory(factory: EventListener.Factory): Builder = apply {
+      eventListenerFactory = eventListenerFactory?.plus(factory) ?: factory
     }
 
     public fun presentWithLifecycle(enable: Boolean = true): Builder = apply {

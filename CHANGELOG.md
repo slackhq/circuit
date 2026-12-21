@@ -6,6 +6,7 @@ Unreleased
 
 ### New
 
+- **circuit-foundation:** Add `Circuit.Builder.addEventListenerFactory()`. It adds an event listener factory and keeps the ones that are already set, so several listeners can observe the same `Circuit`. `eventListenerFactory()` still replaces them all.
 - **circuit-foundation:** Add `EventListener.onBeforePresent()`, `onAfterPresent()`, `onBeforeContent()`, and `onAfterContent()`. Circuit calls them during composition around each `Presenter.present()` and `Ui.Content()` call.
 
 ### Enhancements

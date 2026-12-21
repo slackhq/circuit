@@ -26,6 +26,7 @@ public final class com/slack/circuit/foundation/Circuit$Builder {
 	public static final field $stable I
 	public fun <init> ()V
 	public final fun addBackStackRecordLocalProviders (Ljava/lang/Iterable;)Lcom/slack/circuit/foundation/Circuit$Builder;
+	public final fun addEventListenerFactory (Lcom/slack/circuit/foundation/EventListener$Factory;)Lcom/slack/circuit/foundation/Circuit$Builder;
 	public final fun addNavStackRecordLocalProvider (Lcom/slack/circuit/foundation/navstack/NavStackRecordLocalProvider;)Lcom/slack/circuit/foundation/Circuit$Builder;
 	public final fun addNavStackRecordLocalProvider ([Lcom/slack/circuit/foundation/navstack/NavStackRecordLocalProvider;)Lcom/slack/circuit/foundation/Circuit$Builder;
 	public final fun addPresenterFactories (Ljava/lang/Iterable;)Lcom/slack/circuit/foundation/Circuit$Builder;

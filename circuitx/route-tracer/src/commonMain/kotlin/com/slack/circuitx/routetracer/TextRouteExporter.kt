@@ -19,6 +19,8 @@ import com.slack.circuit.runtime.ExperimentalCircuitApi
  * `Opening` and `Abandoned` name screens whose first composition did not finish. A screen that
  * throws in its first composition is in one of them and is not in `Current`.
  *
+ * The text holds the name and the attributes of each [ScreenLabel].
+ *
  * @param maxLength the longest text to return. The exporter drops the oldest transitions first.
  * @param recentTransitions the number of transitions and of marks to print.
  */
@@ -40,13 +42,13 @@ public class TextRouteExporter(
 
   private fun render(trace: RouteTrace, recent: Int): String = buildString {
     val tree = trace.current
-    line("Current", tree.toPathString())
+    line("Current", tree.toPathString(attributes = true))
     line("Forward", tree.roots.flatMap { it.forwardNames() }.joinOrNone())
-    line("Opening", trace.opening.map { it.name }.joinOrNone())
+    line("Opening", trace.opening.map { "$it" }.joinOrNone())
     line(
       "Abandoned",
       trace.abandoned
-        .map { "${it.screen.name}, ${formatAgo(trace.elapsedMillis - it.elapsedMillis)}" }
+        .map { "${it.screen}, ${formatAgo(trace.elapsedMillis - it.elapsedMillis)}" }
         .joinOrNone(),
     )
     line(
@@ -95,7 +97,7 @@ public class TextRouteExporter(
   private fun RouteNode.forwardNames(): List<String> {
     val own =
       if (this is RouteStack) {
-        records.drop((currentIndex ?: -1) + 1).map { it.screen.name }
+        records.drop((currentIndex ?: -1) + 1).map { "${it.screen}" }
       } else {
         emptyList()
       }

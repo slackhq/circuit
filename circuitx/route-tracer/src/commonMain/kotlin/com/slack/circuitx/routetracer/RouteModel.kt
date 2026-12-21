@@ -15,11 +15,12 @@ public class ScreenLabel(
   public val name: String,
   public val attributes: Map<String, String> = emptyMap(),
 ) {
+  /** Returns [name], followed by [attributes] when there are any: `Pet(id=4, tab=photos)`. */
   override fun toString(): String =
     if (attributes.isEmpty()) {
       name
     } else {
-      "$name$attributes"
+      attributes.entries.joinToString(prefix = "$name(", postfix = ")") { "${it.key}=${it.value}" }
     }
 
   public companion object {
@@ -42,12 +43,14 @@ public class RouteTree(public val roots: List<RouteNode>) {
    *
    * A stack prints its records from the root to the current record. Brackets hold what is nested in
    * the current record. Forward history and outgoing records are left out.
+   *
+   * @param attributes whether to print [ScreenLabel.attributes] after each name.
    */
-  public fun toPathString(): String =
+  public fun toPathString(attributes: Boolean = false): String =
     if (roots.isEmpty()) {
       "(none)"
     } else {
-      roots.joinToString(" | ") { it.toPathString() }
+      roots.joinToString(" | ") { it.toPathString(attributes) }
     }
 
   public companion object {
@@ -229,8 +232,9 @@ public class RouteTransition(
     Other,
   }
 
+  /** Such as `Inbox -> Thread(id=7) (push)`. */
   override fun toString(): String =
-    "${from?.screen?.name ?: "(none)"} -> ${to?.screen?.name ?: "(none)"} (${kind.name.lowercase()})"
+    "${from?.screen ?: "(none)"} -> ${to?.screen ?: "(none)"} (${kind.name.lowercase()})"
 }
 
 /** A screen whose first composition was abandoned, such as by an exception in its presenter. */
@@ -287,7 +291,7 @@ public fun interface RouteExporter<out T> {
 }
 
 @OptIn(ExperimentalCircuitApi::class)
-private fun RouteNode.toPathString(): String =
+private fun RouteNode.toPathString(attributes: Boolean): String =
   when (this) {
     is RouteStack -> {
       val index = currentIndex
@@ -298,22 +302,30 @@ private fun RouteNode.toPathString(): String =
           .take(index + 1)
           .mapIndexed { position, record ->
             if (position == index) {
-              record.toPathString()
+              record.toPathString(attributes)
             } else {
-              record.screen.name
+              record.screen.text(attributes)
             }
           }
           .joinToString(" > ")
       }
     }
-    is RouteRecord -> screen.name + children.toNestedPathString()
-    is RouteContent -> screen.name + children.toNestedPathString()
+    is RouteRecord -> screen.text(attributes) + children.toNestedPathString(attributes)
+    is RouteContent -> screen.text(attributes) + children.toNestedPathString(attributes)
   }
 
 @OptIn(ExperimentalCircuitApi::class)
-private fun List<RouteNode>.toNestedPathString(): String =
+private fun ScreenLabel.text(attributes: Boolean): String =
+  if (attributes) {
+    toString()
+  } else {
+    name
+  }
+
+@OptIn(ExperimentalCircuitApi::class)
+private fun List<RouteNode>.toNestedPathString(attributes: Boolean): String =
   if (isEmpty()) {
     ""
   } else {
-    joinToString(separator = ", ", prefix = " [", postfix = "]") { it.toPathString() }
+    joinToString(separator = ", ", prefix = " [", postfix = "]") { it.toPathString(attributes) }
   }

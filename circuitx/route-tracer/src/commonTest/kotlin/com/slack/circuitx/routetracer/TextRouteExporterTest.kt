@@ -69,6 +69,27 @@ class TextRouteExporterTest {
   }
 
   @Test
+  fun printsTheAttributesOfALabel() {
+    val recorder =
+      testRecorder(
+        policy = { screen ->
+          val name = (screen as NamedScreen).name
+          ScreenLabel(name.substringBefore('#'), mapOf("id" to name.substringAfter('#')))
+        }
+      )
+    val host = Any()
+    recorder.report(host, "[Pet#1]")
+    recorder.report(host, "[Pet#2]")
+
+    val text = recorder.snapshot().export(TextRouteExporter())
+    assertTrue("Current    Pet(id=2)\n" in text, text)
+    assertTrue("Pet(id=1) -> Pet(id=2) (reset)" in text, text)
+    // The one-line path names screens only, unless the caller asks for attributes.
+    assertEquals("Pet", recorder.current.value.toPathString())
+    assertEquals("Pet(id=2)", recorder.current.value.toPathString(attributes = true))
+  }
+
+  @Test
   fun anEmptyTraceHasNoRoute() {
     assertEquals(
       """

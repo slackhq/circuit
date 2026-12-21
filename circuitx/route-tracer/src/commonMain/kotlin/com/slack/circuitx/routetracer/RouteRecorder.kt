@@ -75,6 +75,9 @@ internal class RouteRecorder(
     var reported = false
   }
 
+  /** One [addListener] call. The same listener can be registered more than once. */
+  private class Registration(val listener: RouteTracer.Listener)
+
   private class Emission(val event: RouteEvent, val tree: RouteTree)
 
   private val lock = SynchronizedObject()
@@ -100,7 +103,7 @@ internal class RouteRecorder(
   /** Entered tokens whose stack, record, or parent is not in the tree yet. */
   private val waiting = LinkedHashSet<ContentToken>()
 
-  private var listeners = emptyList<RouteTracer.Listener>()
+  private var listeners = emptyList<Registration>()
 
   val current = MutableStateFlow(RouteTree.Empty)
 
@@ -109,8 +112,9 @@ internal class RouteRecorder(
     get() = synchronized(lock) { stacks.size }
 
   fun addListener(listener: RouteTracer.Listener): AutoCloseable {
-    synchronized(lock) { listeners = listeners + listener }
-    return AutoCloseable { synchronized(lock) { listeners = listeners.filter { it !== listener } } }
+    val registration = Registration(listener)
+    synchronized(lock) { listeners = listeners + registration }
+    return AutoCloseable { synchronized(lock) { listeners = listeners - registration } }
   }
 
   fun snapshot(): RouteTrace =
@@ -424,8 +428,8 @@ internal class RouteRecorder(
         listeners
       }
     for (emission in emitted) {
-      for (listener in toCall) {
-        listener.onEvent(emission.event, emission.tree)
+      for (registration in toCall) {
+        registration.listener.onEvent(emission.event, emission.tree)
       }
     }
   }

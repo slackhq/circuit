@@ -619,6 +619,24 @@ class RouteRecorderTest {
   }
 
   @Test
+  fun closingARegistrationKeepsTheOthersOfItsListener() {
+    val recorder = testRecorder()
+    var calls = 0
+    val listener = RouteTracer.Listener { _, _ -> calls++ }
+    val first = recorder.addListener(listener)
+    val second = recorder.addListener(listener)
+
+    first.close()
+    first.close()
+    recorder.mark("one", emptyMap())
+    assertEquals(1, calls)
+
+    second.close()
+    recorder.mark("two", emptyMap())
+    assertEquals(1, calls)
+  }
+
+  @Test
   fun aMarkIsAnEventThatChangesNoNode() {
     val recorder = testRecorder()
     recorder.report(Any(), "[A]")

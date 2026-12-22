@@ -125,28 +125,24 @@ public fun <T : PopResult> rememberAnsweringNavigator(
   val currentResultType by rememberUpdatedState(resultType)
   val currentAnsweringResultHandler by rememberUpdatedState(answeringResultHandler)
 
-  // Top screen at the start, so we can ensure we only collect the result if
-  // we've returned to this screen
-  val initialRecordKey = rememberSaveable {
-    currentBackStack.currentRecord?.key ?: error("Navigator must have a top screen at start.")
-  }
-
   // Key for the resultKey, so we can track who owns this requested result
   val key = rememberSaveable { @OptIn(ExperimentalUuidApi::class) Uuid.random().toString() }
 
   // Current top record of the navigator
   val currentRecordState by remember { derivedStateOf { currentBackStack.currentRecord } }
 
-  // Track whether we've actually gone to the next record yet
-  var launched by rememberSaveable { mutableStateOf(false) }
+  // The record that was current when the pending request was made, or null without a request. The
+  // result goes to this record, which can differ from the record that composes this call when a
+  // decoration shows several records.
+  var requestRecordKey by rememberSaveable { mutableStateOf<String?>(null) }
 
-  // Collect the result if we've launched and now returned to the initial record
+  // Collect the result if we've launched and now returned to the record that was current
   val currentRecord = currentRecordState
-  if (launched && currentRecord != null && currentRecord.key == initialRecordKey) {
+  if (currentRecord != null && currentRecord.key == requestRecordKey) {
     LaunchedEffect(key) {
       val result =
         currentAnsweringResultHandler.awaitResult(currentRecord.key, key) ?: return@LaunchedEffect
-      launched = false
+      requestRecordKey = null
       if (currentResultType.isInstance(result)) {
         @Suppress("UNCHECKED_CAST") block(result as T)
       }
@@ -162,7 +158,7 @@ public fun <T : PopResult> rememberAnsweringNavigator(
           if (previousRecord != null) {
             currentAnsweringResultHandler.prepareForResult(previousRecord.key, key)
           }
-          launched = true
+          requestRecordKey = previousRecord?.key
         }
         return success
       }

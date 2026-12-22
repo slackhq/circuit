@@ -156,7 +156,8 @@ internal sealed interface CodegenTarget {
       return when (factoryType) {
         FactoryType.PRESENTER -> isNavigatorType(type, symbols)
         FactoryType.UI ->
-          symbols.circuitUiState.isAssignableFrom(type) || symbols.modifier.isAssignableFrom(type)
+          symbols.circuitUiState.isAssignableFrom(type) ||
+            symbols.modifier?.isAssignableFrom(type) == true
       }
     }
 
@@ -237,7 +238,8 @@ internal sealed interface CodegenTarget {
       factoryType: FactoryType,
       symbols: CircuitSymbols,
     ): Boolean =
-      symbols.subCircuitUiState.isAssignableFrom(type) || symbols.modifier.isAssignableFrom(type)
+      symbols.subCircuitUiState.isAssignableFrom(type) ||
+        symbols.modifier?.isAssignableFrom(type) == true
 
     override fun uiFunctionWrapperPrefix(): CodeBlock = CodeBlock.of("%T", CircuitNames.SUB_UI)
 

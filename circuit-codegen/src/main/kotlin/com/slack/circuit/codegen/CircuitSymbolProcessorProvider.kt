@@ -73,7 +73,7 @@ private class CircuitSymbolProcessor(
 
   override fun process(resolver: Resolver): List<KSAnnotated> {
     if (options === CircuitOptions.UNKNOWN) return emptyList()
-    val symbols = CircuitSymbols.create(resolver) ?: return emptyList()
+    val symbols = CircuitSymbols(resolver)
 
     if (!options.mode.supportsPlatforms(platforms)) {
       logger.error("Unsupported platforms for codegen mode ${mode.name}. $platforms")
@@ -348,6 +348,17 @@ private class CircuitSymbolProcessor(
     val packageName = fd.packageName.asString()
     val factoryType = target.functionFactoryType(name)
 
+    // Without Compose UI, a `Modifier` parameter has an unresolved type. Report the missing type
+    // here, because the injected-parameter loop below throws when it reads an unresolved type.
+    if (factoryType == FactoryType.UI && symbols.modifier == null) {
+      logger.error(
+        "${target.uiNoun} composable functions need ${CircuitNames.MODIFIER.canonicalName}, " +
+          "which is not on the classpath.",
+        fd,
+      )
+      return null
+    }
+
     val constructorParams = mutableListOf<ParameterSpec>()
     val hoistedBindings = mutableListOf<CodeBlock>()
 
@@ -437,7 +448,7 @@ private class CircuitSymbolProcessor(
           // Modifier param is required
           val modifierParam =
             fd.parameters.singleOrNull { parameter ->
-              symbols.modifier.isAssignableFrom(parameter.type.resolve())
+              symbols.modifier?.isAssignableFrom(parameter.type.resolve()) == true
             }
               ?: run {
                 logger.error(

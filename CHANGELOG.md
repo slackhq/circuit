@@ -12,6 +12,10 @@ Unreleased
 
 - Update to Kotlin `2.5.0`.
 
+### Fixed
+
+- **circuit-codegen:** Generate presenter factories in modules without Compose UI. The processor generated nothing when `androidx.compose.ui.Modifier` was not on the classpath.
+
 0.40.0
 ------
 

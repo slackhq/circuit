@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
-import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 
 plugins {
   alias(libs.plugins.agp.kmp)
@@ -11,6 +10,9 @@ plugins {
   alias(libs.plugins.compose)
   id("circuit.base")
 }
+
+@OptIn(ExperimentalKotlinGradlePluginApi::class)
+parcelize { implicitlyAddParcelableSupertype.set(true) }
 
 kotlin {
   // region KMP Targets
@@ -52,30 +54,11 @@ kotlin {
         api(libs.coroutines)
         api(projects.backstack)
         api(projects.circuitFoundation)
-        api(projects.internalRuntime)
         api(libs.compose.ui)
         implementation(libs.lifecycle.viewModel.compose)
       }
     }
   }
 
-  targets.configureEach {
-    val isAndroidTarget = platformType == KotlinPlatformType.androidJvm
-    compilations.configureEach {
-      compileTaskProvider.configure {
-        compilerOptions {
-          freeCompilerArgs.addAll(
-            "-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi",
-            "-Xexpect-actual-classes", // used for Parcelize in tests
-          )
-          if (isAndroidTarget) {
-            freeCompilerArgs.addAll(
-              "-P",
-              "plugin:org.jetbrains.kotlin.parcelize:additionalAnnotation=com.slack.circuit.internal.runtime.Parcelize",
-            )
-          }
-        }
-      }
-    }
-  }
+  compilerOptions { optIn.add("kotlinx.coroutines.ExperimentalCoroutinesApi") }
 }

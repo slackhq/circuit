@@ -14,21 +14,27 @@ import kotlin.test.assertEquals
  * small event buffer and to one that keeps every event.
  *
  * The tree must change only through events, so every tree that the bounded recorder can rebuild
- * must equal the tree that the reference rebuilds from the complete history.
+ * must equal the tree that the reference had after the same number of events.
+ *
+ * The seeds are split over several tests because Mocha stops a browser test after two seconds.
  */
 class RouteReplayPropertyTest {
 
-  @Test
-  fun everyRetainedPrefixMatchesTheCompleteHistory() {
-    for (seed in 0 until 60) {
-      run(seed)
-    }
-  }
+  @Test fun everyRetainedPrefixMatchesTheCompleteHistory1() = (0 until 15).forEach(::run)
+
+  @Test fun everyRetainedPrefixMatchesTheCompleteHistory2() = (15 until 30).forEach(::run)
+
+  @Test fun everyRetainedPrefixMatchesTheCompleteHistory3() = (30 until 45).forEach(::run)
+
+  @Test fun everyRetainedPrefixMatchesTheCompleteHistory4() = (45 until 60).forEach(::run)
 
   private fun run(seed: Int) {
     val random = Random(seed)
     val bounded = testRecorder(maxEvents = 6)
     val reference = testRecorder(maxEvents = Int.MAX_VALUE)
+    // The reference tree after each event. A replay of the complete history for each check is slow.
+    val history = mutableListOf(RouteTree.Empty.dump())
+    reference.addListener { _, tree -> history += tree.dump() }
     val hosts = List(3) { Any() }
     // Tokens of the two recorders, at the same index.
     val tokens = mutableListOf<Pair<ContentToken, ContentToken>>()
@@ -93,8 +99,9 @@ class RouteReplayPropertyTest {
             reference.mark("m", emptyMap())
           }
       }
-      check(bounded, reference, "seed $seed step $step")
+      check(bounded, history, "seed $seed step $step")
     }
+    assertEquals(history.last(), reference.snapshot().current.dump(), "seed $seed")
 
     // When everything has left the composition, nothing remains, in whatever order it left.
     tokens.shuffled(random).forEach { (first, _) -> bounded.dispose(first) }
@@ -103,22 +110,17 @@ class RouteReplayPropertyTest {
     assertEquals(0, bounded.hostCount, "seed $seed")
   }
 
-  private fun check(bounded: RouteRecorder, reference: RouteRecorder, at: String) {
+  private fun check(bounded: RouteRecorder, history: List<String>, at: String) {
     val live = bounded.current.value
-    assertEquals(reference.current.value.dump(), live.dump(), at)
+    assertEquals(history.last(), live.dump(), at)
     assertUniqueIds(live, at)
 
     val trace = bounded.snapshot()
-    val complete = reference.snapshot()
     val dropped = trace.droppedEvents.toInt()
-    assertEquals(complete.events.size, dropped + trace.events.size, at)
+    assertEquals(history.size - 1, dropped + trace.events.size, at)
     assertEquals(live.dump(), trace.current.dump(), at)
     for (count in 0..trace.events.size) {
-      assertEquals(
-        complete.treeAfter(dropped + count).dump(),
-        trace.treeAfter(count).dump(),
-        "$at prefix $count",
-      )
+      assertEquals(history[dropped + count], trace.treeAfter(count).dump(), "$at prefix $count")
     }
   }
 

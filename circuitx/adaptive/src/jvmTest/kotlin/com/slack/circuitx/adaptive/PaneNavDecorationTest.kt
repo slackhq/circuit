@@ -3,6 +3,7 @@
 package com.slack.circuitx.adaptive
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,18 +28,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertWidthIsEqualTo
@@ -455,12 +463,12 @@ class PaneNavDecorationTest {
     dragHandle = testHandle
     hinge = DpRect(480.dp, 0.dp, 500.dp, 700.dp)
     setNavContent(Root)
-    // One pane
-    onNodeWithTag("handle").assertIsNotDisplayed()
+    // One pane: handle is off screen and excluded from semantics
+    onNodeWithTag("handle").assertDoesNotExist()
     // A hinge fixes the edge
     runOnIdle { navigator.goTo(Detail(1)) }
     onNodeWithTag("root-container").assertWidthIsEqualTo(480.dp)
-    onNodeWithTag("handle").assertIsNotDisplayed()
+    onNodeWithTag("handle").assertDoesNotExist()
   }
 
   @Test
@@ -472,7 +480,130 @@ class PaneNavDecorationTest {
     runOnIdle { navigator.goTo(Detail(1)) }
     onNodeWithTag("handle").assertIsDisplayed()
     runOnIdle { navigator.goTo(Extra(1)) }
-    onNodeWithTag("handle").assertIsNotDisplayed()
+    onNodeWithTag("handle").assertDoesNotExist()
+  }
+
+  @Test
+  fun offScreenDragHandleIsExcludedFromAccessibilityAndFocus() = runComposeUiTest {
+    var handleFocused = false
+    lateinit var focusManager: FocusManager
+    val primaryFocusRequester = FocusRequester()
+    windowSize = tablet
+    maxPanes = 3
+    paneContainer = { position, content ->
+      if (position == PanePosition.Start) {
+        focusManager = LocalFocusManager.current
+        Column {
+          Box(
+            Modifier.size(16.dp)
+              .focusRequester(primaryFocusRequester)
+              .focusable()
+              .testTag("start-focus")
+          )
+          content()
+        }
+      } else {
+        content()
+      }
+    }
+    dragHandle = {
+      Box(
+        Modifier.size(24.dp, 48.dp)
+          .onFocusChanged { handleFocused = it.isFocused }
+          .focusable()
+          .semantics { contentDescription = "Resize panes" }
+          .testTag("handle")
+      )
+    }
+    setNavContent(Root)
+
+    // One pane: the drag handle is off screen and must not be reachable by a11y or focus
+    onAllNodesWithTag("handle").assertCountEquals(0)
+    runOnIdle {
+      primaryFocusRequester.requestFocus()
+      focusManager.moveFocus(FocusDirection.Next)
+    }
+    runOnIdle { check(!handleFocused) { "Off-screen drag handle should not receive focus" } }
+
+    // Two panes: the drag handle is visible and exposed to a11y
+    runOnIdle { navigator.goTo(Detail(1)) }
+    onNodeWithTag("handle").assertIsDisplayed()
+
+    // Three panes: the drag handle moves back off screen and is excluded again
+    runOnIdle { navigator.goTo(Extra(1)) }
+    onAllNodesWithTag("handle").assertCountEquals(0)
+    runOnIdle {
+      primaryFocusRequester.requestFocus()
+      focusManager.moveFocus(FocusDirection.Next)
+    }
+    runOnIdle {
+      check(!handleFocused) { "Off-screen drag handle in 3-pane mode should not receive focus" }
+    }
+
+    // Popping back to two panes restores accessibility
+    runOnIdle { navigator.pop() }
+    onNodeWithTag("handle").assertIsDisplayed()
+  }
+
+  @Test
+  fun offScreenEndPaneIsExcludedFromAccessibilityAndFocus() = runComposeUiTest {
+    var endChromeFocused = false
+    lateinit var focusManager: FocusManager
+    val primaryFocusRequester = FocusRequester()
+    windowSize = tablet
+    paneContainer = { position, content ->
+      when (position) {
+        PanePosition.Start -> {
+          focusManager = LocalFocusManager.current
+          Column {
+            Box(
+              Modifier.size(16.dp)
+                .focusRequester(primaryFocusRequester)
+                .focusable()
+                .testTag("start-focus")
+            )
+            content()
+          }
+        }
+        PanePosition.End -> {
+          Column {
+            Box(
+              Modifier.size(16.dp)
+                .onFocusChanged { endChromeFocused = it.isFocused }
+                .focusable()
+                .semantics { contentDescription = "End pane action" }
+                .testTag("end-chrome")
+            )
+            content()
+          }
+        }
+        else -> content()
+      }
+    }
+    setNavContent(Root)
+
+    // No detail and no placeholder: end pane is composed off screen and must be excluded
+    onAllNodesWithTag("end-chrome").assertCountEquals(0)
+    runOnIdle {
+      primaryFocusRequester.requestFocus()
+      focusManager.moveFocus(FocusDirection.Next)
+    }
+    runOnIdle { check(!endChromeFocused) { "Off-screen end pane should not receive focus" } }
+
+    // Opening a detail makes the end pane visible and accessible again
+    runOnIdle { navigator.goTo(Detail(1)) }
+    onNodeWithTag("end-chrome").assertIsDisplayed()
+
+    // Popping back to root hides the end pane from a11y and focus again
+    runOnIdle { navigator.pop() }
+    onAllNodesWithTag("end-chrome").assertCountEquals(0)
+    runOnIdle {
+      primaryFocusRequester.requestFocus()
+      focusManager.moveFocus(FocusDirection.Next)
+    }
+    runOnIdle {
+      check(!endChromeFocused) { "Off-screen end pane after pop should not receive focus" }
+    }
   }
 
   @Test

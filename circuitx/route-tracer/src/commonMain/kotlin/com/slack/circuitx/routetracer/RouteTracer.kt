@@ -163,7 +163,7 @@ internal class RouteCapture(private val recorder: RouteRecorder) : NavStackObser
         !(parent?.navStackRecord === record && parent.navStackHost === host)
     val token =
       if (isRecordContent) {
-        recorder.stageRecordContent(host, record.key, screen)
+        recorder.stageRecordContent(host, record.key, screen, parent?.nearestToken())
       } else {
         recorder.stageContent(screen, parent?.nearestToken())
       }

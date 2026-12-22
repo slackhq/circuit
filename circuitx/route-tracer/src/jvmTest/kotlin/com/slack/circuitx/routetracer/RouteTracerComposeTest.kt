@@ -58,6 +58,9 @@ class RouteTracerComposeTest {
   /** Its presenter throws in its first composition. */
   private data object Broken : Screen
 
+  /** Shows more nested content than the tracer keeps abandoned screens, and then [Broken]. */
+  private data object Crowded : Screen
+
   /** No presenter and no UI are registered for it. */
   private data object Unknown : Screen
 
@@ -89,6 +92,11 @@ class RouteTracerComposeTest {
                   decoration = NavigatorDefaults.EmptyDecoration,
                 )
               }
+            }
+          Crowded ->
+            com.slack.circuit.runtime.ui.ui<State> { _, _ ->
+              repeat(8) { CircuitContent(Pane) }
+              CircuitContent(Broken)
             }
           else -> com.slack.circuit.runtime.ui.ui<State> { _, _ -> }
         }
@@ -331,6 +339,19 @@ class RouteTracerComposeTest {
     // The stack report of the failed composition never ran, so the route still ends at Home.
     assertEquals("Home", captured.current.toPathString())
     assertTrue("Broken" in captured.export(TextRouteExporter()))
+  }
+
+  @Test
+  fun aNestedScreenThatThrowsAfterManySiblingsIsTheLastAbandoned() {
+    val failure = runCatching {
+      runComposeUiTest { setNavContent(SaveableNavStack(Crowded)) }
+    }
+
+    assertTrue(failure.isFailure, "the presenter error reaches the test")
+    assertEquals(
+      listOf("Crowded", "Pane", "Pane", "Broken"),
+      tracer.snapshot().abandoned.map { it.screen.name },
+    )
   }
 
   @Test

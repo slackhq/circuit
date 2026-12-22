@@ -6,6 +6,7 @@ package com.slack.circuitx.routetracer
 
 import com.slack.circuit.runtime.ExperimentalCircuitApi
 import com.slack.circuitx.routetracer.RouteTransition.Kind
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -523,6 +524,45 @@ class RouteRecorderTest {
       listOf("S2", "S3", "S4", "S5"),
       recorder.snapshot().abandoned.map { it.screen.name },
     )
+  }
+
+  @Test
+  fun theScreensThatStartedLastAreKeptInAnyOrderOfDisposal() {
+    // Compose does not define the order in which it abandons the content of one composition.
+    for (seed in 0 until 50) {
+      val recorder = testRecorder()
+      val home = recorder.stageContent(NamedScreen("Home"), parent = null)
+      val siblings = List(8) { recorder.stageContent(NamedScreen("S$it"), home) }
+      val broken = recorder.stageContent(NamedScreen("Broken"), home)
+
+      (siblings + home + broken).shuffled(Random(seed)).forEach(recorder::dispose)
+
+      // Home stays too. Its UI can throw after the content nested in it started.
+      assertEquals(
+        listOf("Home", "S6", "S7", "Broken"),
+        recorder.snapshot().abandoned.map { it.screen.name },
+        "seed $seed",
+      )
+    }
+  }
+
+  @Test
+  fun theScreensAroundTheLastOneAreKeptAcrossANestedStack() {
+    for (seed in 0 until 50) {
+      val recorder = testRecorder()
+      val home = recorder.stageContent(NamedScreen("Home"), parent = null)
+      val siblings = List(8) { recorder.stageContent(NamedScreen("S$it"), home) }
+      val account = recorder.stageRecordContent(Any(), "Account", NamedScreen("Account"), home)
+      val broken = recorder.stageContent(NamedScreen("Broken"), account)
+
+      (siblings + home + account + broken).shuffled(Random(seed)).forEach(recorder::dispose)
+
+      assertEquals(
+        listOf("Home", "S7", "Account", "Broken"),
+        recorder.snapshot().abandoned.map { it.screen.name },
+        "seed $seed",
+      )
+    }
   }
 
   @Test

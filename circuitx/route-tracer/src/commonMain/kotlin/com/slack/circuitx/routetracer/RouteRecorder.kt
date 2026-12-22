@@ -17,14 +17,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
  *
  * @property nodeId the id of the tree node. The content of a record uses the id of its record.
  * @property stackHost the host of the stack, for the content of a record. Null for other content.
- * @property parent the nearest content above this one. Null for the content of a record and for
- *   content at the root.
+ * @property parent the nearest content above this one, or null at the root. For the content of a
+ *   record, this is the content that shows the stack. The place in the tree comes from [stackHost].
+ * @property order the position of this token among all tokens, in the order they were staged.
  */
 internal class ContentToken(
   val nodeId: String,
   val label: ScreenLabel,
   val stackHost: Any?,
   val parent: ContentToken?,
+  val order: Long,
 ) {
   var available = true
   var entered = false
@@ -75,6 +77,8 @@ internal class RouteRecorder(
     var reported = false
   }
 
+  private class Abandoned(val token: ContentToken, val screen: AbandonedScreen)
+
   /** One [addListener] call. The same listener can be registered more than once. */
   private class Registration(val listener: RouteTracer.Listener)
 
@@ -89,10 +93,13 @@ internal class RouteRecorder(
   private var droppedEvents = 0L
   private var nextSequence = 0L
   private val transitions = ArrayDeque<RouteTransition>()
-  private val abandoned = ArrayDeque<AbandonedScreen>()
+
+  /** In the order in which the screens started. See [addAbandoned]. */
+  private val abandoned = mutableListOf<Abandoned>()
   private val stacks = HashMap<Any, StackState>()
   private var stackCount = 0
   private var contentCount = 0
+  private var nextOrder = 0L
 
   /** Tokens whose first composition started and is not applied. */
   private val staged = LinkedHashSet<ContentToken>()
@@ -125,7 +132,7 @@ internal class RouteRecorder(
         droppedEvents = droppedEvents,
         transitions = transitions.toList(),
         opening = staged.map { it.label },
-        abandoned = abandoned.toList(),
+        abandoned = abandoned.map { it.screen },
         elapsedMillis = elapsedMillis(),
         startEpochMillis = startEpochMillis,
       )
@@ -168,13 +175,21 @@ internal class RouteRecorder(
     emit(RouteEvent.StackRemoved(nextSequence, now, state.id, transition))
   }
 
-  /** Stages the content of the record with [recordKey] in the stack of [host]. */
-  fun stageRecordContent(host: Any, recordKey: String, screen: Screen): ContentToken =
+  /**
+   * Stages the content of the record with [recordKey] in the stack of [host]. [parent] is the
+   * content that shows the stack.
+   */
+  fun stageRecordContent(
+    host: Any,
+    recordKey: String,
+    screen: Screen,
+    parent: ContentToken? = null,
+  ): ContentToken =
     synchronized(lock) {
       val state = stackState(host)
       val nodeId = recordId(state.id, recordKey)
       val label = knownLabel(nodeId) ?: labelOf(screen)
-      ContentToken(nodeId, label, host, parent = null).also {
+      ContentToken(nodeId, label, host, parent, nextOrder++).also {
         staged += it
         state.tokens += it
       }
@@ -183,7 +198,8 @@ internal class RouteRecorder(
   /** Stages content that is nested under [parent], or that stands alone for a null [parent]. */
   fun stageContent(screen: Screen, parent: ContentToken?): ContentToken =
     synchronized(lock) {
-      ContentToken("c${++contentCount}", labelOf(screen), stackHost = null, parent).also {
+      val nodeId = "c${++contentCount}"
+      ContentToken(nodeId, labelOf(screen), stackHost = null, parent, nextOrder++).also {
         staged += it
       }
     }
@@ -222,10 +238,7 @@ internal class RouteRecorder(
       }
     }
     if (staged.remove(token)) {
-      abandoned.addLast(AbandonedScreen(token.label, elapsedMillis()))
-      if (abandoned.size > MAX_ABANDONED) {
-        abandoned.removeFirst()
-      }
+      addAbandoned(token)
       if (!token.inheritsNode) {
         return@mutate
       }
@@ -244,6 +257,24 @@ internal class RouteRecorder(
     }
     if (isAttached(token)) {
       emit(RouteEvent.ContentDetached(nextSequence, elapsedMillis(), token.nodeId))
+    }
+  }
+
+  /**
+   * Compose does not define the order in which it abandons the content of one composition, so the
+   * list uses the order in which the screens started. A composition stops when a screen throws.
+   * That screen is then the one that started last, or one that contains it. Those stay in the list
+   * the longest.
+   */
+  private fun addAbandoned(token: ContentToken) {
+    abandoned += Abandoned(token, AbandonedScreen(token.label, elapsedMillis()))
+    abandoned.sortBy { it.token.order }
+    if (abandoned.size > MAX_ABANDONED) {
+      val last = abandoned.last().token
+      val containers = generateSequence(last) { it.parent }.toSet()
+      val unrelated = abandoned.indexOfFirst { it.token !in containers }
+      // When every screen contains the last one, the outermost goes.
+      abandoned.removeAt(unrelated.coerceAtLeast(0))
     }
   }
 

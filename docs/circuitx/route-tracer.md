@@ -55,7 +55,7 @@ History    28 events
 
 Brackets hold the content nested in a screen. `Opening` lists screens that started to compose and
 are not in the tree yet. `Abandoned` lists screens whose first composition did not complete, for
-example because a presenter threw.
+example because a presenter threw. The screen that threw is the last one in the list or contains it.
 
 If the crash reporter has no error hook, copy the route to it after each change.
 

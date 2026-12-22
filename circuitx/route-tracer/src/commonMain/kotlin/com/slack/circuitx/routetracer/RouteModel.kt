@@ -261,7 +261,8 @@ public class AbandonedScreen(public val screen: ScreenLabel, public val elapsedM
  * @property transitions changes of the current record of each stack. The tracer bounds this list
  *   apart from [events], so content events cannot push the navigation path out of a report.
  * @property opening screens whose first composition started and is not applied yet.
- * @property abandoned the last few screens whose first composition was abandoned. Compose also
+ * @property abandoned the last few screens whose first composition was abandoned, in the order in
+ *   which they started. A screen that throws is the last one or contains the last one. Compose also
  *   abandons a composition that it cancels, so judge an entry by its time.
  * @property elapsedMillis the time of this read, on the clock of [RouteEvent.elapsedMillis].
  * @property startEpochMillis the wall-clock time at which the tracer was created.

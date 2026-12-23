@@ -38,7 +38,7 @@ class AddTracingTest {
     val later = MarkingEventListener(fixture.tracer)
     val factory =
       Circuit.Builder()
-        .addTracing(CircuitTracing(tracer = fixture.tracer))
+        .addTracing(CircuitTracing(tracer = { fixture.tracer }))
         .addEventListenerFactory { _, _ -> later }
         .eventListenerFactory!!
     val context = CircuitContext.EMPTY

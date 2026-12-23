@@ -33,21 +33,23 @@ import java.util.concurrent.atomic.AtomicReference
  * No events are recorded until the application installs a trace driver, such as the one in
  * `androidx.tracing:tracing-wire`.
  *
- * @param tracer The tracer that receives events. When null, each event reads [Tracer.global], so a
- *   driver that is installed after this instance is created still receives events.
+ * @param tracer Returns the tracer that receives events. It is called for each event, because
+ *   [Tracer.global] changes when a driver is installed. A driver that is installed after this
+ *   instance is created then still receives events.
  * @param screenName Returns the name of a screen in event names. Keep it stable, short, and free of
  *   user data, because it is called for every screen and its result is written to the trace. The
  *   default is the class name without its package, such as `Home.Detail` for a nested class. A
  *   minified build needs keep rules or a custom function to produce readable names.
+ * @param nanoTime Returns a monotonic time in nanoseconds. It limits how long after a navigation
+ *   the destination can still link to it. Tests can pass a fake clock. The timestamps of events
+ *   come from the tracer.
  */
 @Stable
 public class CircuitTracing(
-  private val tracer: Tracer? = null,
+  private val tracer: () -> Tracer = { Tracer.global },
   private val screenName: (Screen) -> String = DefaultScreenName,
+  private val nanoTime: () -> Long = System::nanoTime,
 ) : EventListener.Factory {
-
-  /** Returns a monotonic time in nanoseconds. Only tests set it, to control the claim window. */
-  internal var nanoTime: () -> Long = System::nanoTime
 
   /**
    * The most recent navigation that changed the current record. One slot is enough, because the
@@ -56,7 +58,7 @@ public class CircuitTracing(
   private val pendingNavigation = AtomicReference<PendingNavigation?>()
 
   internal val currentTracer: Tracer
-    get() = tracer ?: Tracer.global
+    get() = tracer()
 
   internal fun nameOf(screen: Screen): String = screenName(screen)
 

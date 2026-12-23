@@ -103,7 +103,7 @@ class TracingNavStackTest {
   @Test
   fun readsComeFromTheWrappedStack() = traceTest { fixture ->
     val delegate = SaveableNavStack(HomeScreen)
-    val navStack = delegate.traced(CircuitTracing(tracer = fixture.tracer))
+    val navStack = delegate.traced(CircuitTracing(tracer = { fixture.tracer }))
 
     navStack.push(DetailScreen(1))
 
@@ -114,7 +114,7 @@ class TracingNavStackTest {
 
   @Test
   fun tracingTheSameStackTwiceDoesNotWrapTwice() = traceTest { fixture ->
-    val tracing = CircuitTracing(tracer = fixture.tracer)
+    val tracing = CircuitTracing(tracer = { fixture.tracer })
     val delegate = SaveableNavStack(HomeScreen)
     val navStack = delegate.traced(tracing)
 
@@ -126,5 +126,5 @@ class TracingNavStackTest {
   }
 
   private fun tracedNavStack(fixture: TraceDriverFixture): NavStack<SaveableNavStack.Record> =
-    SaveableNavStack(HomeScreen).traced(CircuitTracing(tracer = fixture.tracer))
+    SaveableNavStack(HomeScreen).traced(CircuitTracing(tracer = { fixture.tracer }))
 }

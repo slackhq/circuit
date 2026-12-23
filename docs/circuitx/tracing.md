@@ -159,8 +159,8 @@ stable, and free of user data.
 A minified build renames screen classes. Add keep rules for the screen names or set `screenName` to
 get readable traces from a release build.
 
-`CircuitTracing` records to `Tracer.global` by default. Pass a `tracer` to record to a different
-driver, for example in a test.
+`CircuitTracing` records to `Tracer.global` by default. Set `tracer` to record to a different driver,
+such as `CircuitTracing(tracer = { driver.tracer })` in a test.
 
 ## View a trace
 

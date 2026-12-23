@@ -46,7 +46,7 @@ class NavigationFlowTest {
 
   @Test
   fun pushFlowsIntoTheFirstCompositionOfTheDestination() = traceTest { fixture ->
-    val tracing = CircuitTracing(tracer = fixture.tracer)
+    val tracing = CircuitTracing(tracer = { fixture.tracer })
     val state = mutableStateOf<TestState>(TestState.Loading)
     val navStack = SaveableNavStack(HomeScreen).traced(tracing)
     val navigator = Navigator(navStack, onRootPop = {})
@@ -76,7 +76,7 @@ class NavigationFlowTest {
 
   @Test
   fun popFlowsIntoTheRecomposedPreviousScreen() = traceTest { fixture ->
-    val tracing = CircuitTracing(tracer = fixture.tracer)
+    val tracing = CircuitTracing(tracer = { fixture.tracer })
     val navStack = SaveableNavStack(HomeScreen).traced(tracing)
     val navigator = Navigator(navStack, onRootPop = {})
 
@@ -99,7 +99,7 @@ class NavigationFlowTest {
 
   @Test
   fun contentWithoutANavigationHasNoFlow() = traceTest { fixture ->
-    val tracing = CircuitTracing(tracer = fixture.tracer)
+    val tracing = CircuitTracing(tracer = { fixture.tracer })
     val navStack = SaveableNavStack(HomeScreen).traced(tracing)
     val navigator = Navigator(navStack, onRootPop = {})
 
@@ -113,7 +113,7 @@ class NavigationFlowTest {
 
   @Test
   fun nestedContentDoesNotJoinAnUnclaimedNavigation() = traceTest { fixture ->
-    val tracing = CircuitTracing(tracer = fixture.tracer)
+    val tracing = CircuitTracing(tracer = { fixture.tracer })
     val showChild = mutableStateOf(false)
     val circuit =
       Circuit.Builder()
@@ -152,7 +152,7 @@ class NavigationFlowTest {
   @Test
   fun contentCreatedAfterTheClaimWindowHasNoFlow() = traceTest { fixture ->
     var now = 0L
-    val tracing = CircuitTracing(tracer = fixture.tracer).apply { nanoTime = { now } }
+    val tracing = CircuitTracing(tracer = { fixture.tracer }, nanoTime = { now })
     val navStack = SaveableNavStack(HomeScreen).traced(tracing)
     val navigator = Navigator(navStack, onRootPop = {})
 
@@ -216,7 +216,7 @@ class NavigationFlowTest {
 
   @Test
   fun answeringNavigatorPushIsRecorded() = traceTest { fixture ->
-    val tracing = CircuitTracing(tracer = fixture.tracer)
+    val tracing = CircuitTracing(tracer = { fixture.tracer })
     val navStack = SaveableNavStack(HomeScreen).traced(tracing)
     val navigator = Navigator(navStack, onRootPop = {})
     lateinit var answeringNavigator: GoToNavigator
@@ -251,7 +251,7 @@ class NavigationFlowTest {
 
   @Test
   fun interceptedNavigationRecordsTheRewrittenPush() = traceTest { fixture ->
-    val tracing = CircuitTracing(tracer = fixture.tracer)
+    val tracing = CircuitTracing(tracer = { fixture.tracer })
     val navStack = SaveableNavStack(HomeScreen).traced(tracing)
     val navigator =
       InterceptingNavigator(

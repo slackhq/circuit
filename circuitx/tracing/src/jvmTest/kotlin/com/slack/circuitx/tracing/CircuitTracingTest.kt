@@ -9,6 +9,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.tracing.DelicateTracingApi
+import androidx.tracing.Tracer
 import com.google.common.truth.Truth.assertThat
 import com.slack.circuit.foundation.Circuit
 import com.slack.circuit.foundation.CircuitCompositionLocals
@@ -21,7 +23,7 @@ class CircuitTracingTest {
 
   @Test
   fun firstCompositionRecordsCreationPresentAndContentSections() = traceTest { fixture ->
-    val circuit = testCircuit(CircuitTracing(tracer = fixture.tracer))
+    val circuit = testCircuit(CircuitTracing(tracer = { fixture.tracer }))
 
     runComposeUiTest {
       setContent { CircuitContent(HomeScreen, circuit = circuit) }
@@ -42,7 +44,7 @@ class CircuitTracingTest {
   @Test
   fun recompositionRecordsNumberedSections() = traceTest { fixture ->
     val state = mutableStateOf<TestState>(TestState.Loading)
-    val circuit = testCircuit(CircuitTracing(tracer = fixture.tracer), state)
+    val circuit = testCircuit(CircuitTracing(tracer = { fixture.tracer }), state)
 
     runComposeUiTest {
       setContent { CircuitContent(HomeScreen, circuit = circuit) }
@@ -66,7 +68,7 @@ class CircuitTracingTest {
   @Test
   fun stateInstantIsRecordedWhenTheStateClassChanges() = traceTest { fixture ->
     val state = mutableStateOf<TestState>(TestState.Loading)
-    val circuit = testCircuit(CircuitTracing(tracer = fixture.tracer), state)
+    val circuit = testCircuit(CircuitTracing(tracer = { fixture.tracer }), state)
 
     runComposeUiTest {
       setContent { CircuitContent(HomeScreen, circuit = circuit) }
@@ -87,7 +89,7 @@ class CircuitTracingTest {
 
   @Test
   fun nestedContentNestsInsideTheParentContentSection() = traceTest { fixture ->
-    val tracing = CircuitTracing(tracer = fixture.tracer)
+    val tracing = CircuitTracing(tracer = { fixture.tracer })
     val circuit =
       Circuit.Builder()
         .addPresenter<HomeScreen, TestState>(StatePresenter(mutableStateOf(TestState.Loading)))
@@ -114,7 +116,7 @@ class CircuitTracingTest {
 
   @Test
   fun unavailableContentRecordsWhatIsMissing() = traceTest { fixture ->
-    val circuit = testCircuit(CircuitTracing(tracer = fixture.tracer))
+    val circuit = testCircuit(CircuitTracing(tracer = { fixture.tracer }))
 
     runComposeUiTest {
       setContent {
@@ -129,7 +131,7 @@ class CircuitTracingTest {
 
   @Test
   fun leavingCompositionRecordsDispose() = traceTest { fixture ->
-    val circuit = testCircuit(CircuitTracing(tracer = fixture.tracer))
+    val circuit = testCircuit(CircuitTracing(tracer = { fixture.tracer }))
     var show by mutableStateOf(true)
 
     runComposeUiTest {
@@ -149,7 +151,8 @@ class CircuitTracingTest {
 
   @Test
   fun disposeClosesASectionThatAThrowingCallLeftOpen() = traceTest { fixture ->
-    val listener = CircuitTracing(tracer = fixture.tracer).create(HomeScreen, CircuitContext.EMPTY)
+    val listener =
+      CircuitTracing(tracer = { fixture.tracer }).create(HomeScreen, CircuitContext.EMPTY)
 
     // No onAfterPresent() follows, as when present() throws.
     listener.onBeforePresent()
@@ -161,10 +164,26 @@ class CircuitTracingTest {
   }
 
   @Test
+  @OptIn(DelicateTracingApi::class)
+  fun aGlobalTracerThatIsInstalledLaterReceivesEvents() = traceTest { fixture ->
+    val listener = CircuitTracing().create(HomeScreen, CircuitContext.EMPTY)
+
+    Tracer.setGlobalTracer(fixture.tracer)
+    try {
+      listener.onBeforePresent()
+      listener.onAfterPresent()
+
+      assertThat(fixture.events().paths()).containsExactly("Circuit.present HomeScreen")
+    } finally {
+      Tracer.resetGlobalTracer()
+    }
+  }
+
+  @Test
   fun disabledCategoryRecordsNothing() {
     TraceDriverFixture(isCategoryEnabled = { it != CircuitTracing.CATEGORY }).use { fixture ->
       val state = mutableStateOf<TestState>(TestState.Loading)
-      val circuit = testCircuit(CircuitTracing(tracer = fixture.tracer), state)
+      val circuit = testCircuit(CircuitTracing(tracer = { fixture.tracer }), state)
 
       runComposeUiTest {
         setContent { CircuitContent(HomeScreen, circuit = circuit) }
@@ -182,7 +201,7 @@ class CircuitTracingTest {
     val circuit =
       Circuit.Builder()
         .addStaticUi<Settings.AboutScreen, CircuitUiState> { _, _ -> }
-        .addTracing(CircuitTracing(tracer = fixture.tracer))
+        .addTracing(CircuitTracing(tracer = { fixture.tracer }))
         .build()
 
     runComposeUiTest {
@@ -195,7 +214,7 @@ class CircuitTracingTest {
 
   @Test
   fun customScreenNameReplacesTheDefault() = traceTest { fixture ->
-    val tracing = CircuitTracing(tracer = fixture.tracer, screenName = { "home" })
+    val tracing = CircuitTracing(tracer = { fixture.tracer }, screenName = { "home" })
     val circuit = testCircuit(tracing)
 
     runComposeUiTest {

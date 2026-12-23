@@ -92,20 +92,32 @@ public fun CircuitContent(
     circuit.onUnavailableContent,
   key: Any? = screen,
 ) {
-  val parent = LocalCircuitContext.current
-  val record = LocalNavStackRecord.current
-  @OptIn(InternalCircuitApi::class) val navStackHost = LocalNavStackHost.current
-  @OptIn(InternalCircuitApi::class)
-  val context =
-    remember(screen, navigator, circuit, parent, record, navStackHost) {
-      CircuitContext(parent).also {
-        it.circuit = circuit
-        it.putTag(record?.let(::NavStackRecordTag))
-        it.putTag(navStackHost?.let(::NavStackHostTag))
-      }
-    }
+  val context = rememberCircuitContext(circuit, screen, navigator)
   CompositionLocalProvider(LocalCircuitContext provides context) {
     CircuitContent(screen, modifier, navigator, circuit, unavailableContent, context, key)
+  }
+}
+
+/**
+ * Remembers the context for content that is composed here, nested in the context of the content
+ * around it. A change of [circuit], of a key, or of the place in the navigation makes a new one.
+ */
+@OptIn(InternalCircuitApi::class)
+@Composable
+internal fun rememberCircuitContext(
+  circuit: Circuit,
+  key1: Any?,
+  key2: Any? = null,
+): CircuitContext {
+  val parent = LocalCircuitContext.current
+  val record = LocalNavStackRecord.current
+  val navStackHost = LocalNavStackHost.current
+  return remember(key1, key2, circuit, parent, record, navStackHost) {
+    CircuitContext(parent).also {
+      it.circuit = circuit
+      it.putTag(record?.let(::NavStackRecordTag))
+      it.putTag(navStackHost?.let(::NavStackHostTag))
+    }
   }
 }
 
@@ -125,7 +137,12 @@ internal fun CircuitContent(
   // tells the listener when its composition is applied.
   remember(eventListener, screen, context) { EventListenerLifecycle(eventListener) }
 
-  val presenter = rememberPresenter(screen, navigator, context, eventListener, circuit::presenter)
+  // This content reports its presenter to the listener, so it skips the instrumentation that
+  // Circuit.presenter() adds.
+  val presenter =
+    rememberPresenter(screen, navigator, context, eventListener) { s, n, c ->
+      circuit.nextPresenter(null, s, n, c)
+    }
 
   val ui = rememberUi(screen, context, eventListener, circuit::ui)
 
@@ -137,16 +154,61 @@ internal fun CircuitContent(
   }
 }
 
+/**
+ * Runs [presenter] and [ui] for [screen] without a lookup in a [Circuit].
+ *
+ * @param eventListener the listener for this content. By default, the event listener factories of
+ *   the local [Circuit] create it, as they do for the other `CircuitContent` functions. The caller
+ *   starts and disposes a listener that it passes. Pass [EventListener.NONE] to report nothing.
+ */
 @Composable
 public fun <UiState : CircuitUiState> CircuitContent(
   screen: Screen,
   presenter: Presenter<UiState>,
   ui: Ui<UiState>,
   modifier: Modifier = Modifier,
-  eventListener: EventListener = EventListener.NONE,
+  eventListener: EventListener = rememberLocalEventListener(screen),
   key: Any? = screen,
   presentWithLifecycle: Boolean = LocalCircuit.current?.presentWithLifecycle == true,
-): Unit =
+) {
+  if (eventListener is LocalEventListener) {
+    CompositionLocalProvider(LocalCircuitContext provides eventListener.context) {
+      // The listener reports the presenter, so a presenter from Circuit.presenter() must not.
+      val ownPresenter = presenter.withoutInstrumentation()
+      PresentedContent(screen, ownPresenter, ui, modifier, eventListener, key, presentWithLifecycle)
+    }
+  } else {
+    PresentedContent(screen, presenter, ui, modifier, eventListener, key, presentWithLifecycle)
+  }
+}
+
+/** A listener from the local [Circuit], with the [context] that its content must provide. */
+private class LocalEventListener(val context: CircuitContext, delegate: EventListener) :
+  EventListener by delegate
+
+/**
+ * Remembers a listener for [screen] from the event listener factories of the local [Circuit], and
+ * disposes it with this call. Returns [EventListener.NONE] if there is no local [Circuit].
+ */
+@Composable
+private fun rememberLocalEventListener(screen: Screen): EventListener {
+  val circuit = LocalCircuit.current ?: return EventListener.NONE
+  val context = rememberCircuitContext(circuit, screen)
+  val listener = rememberEventListener(screen, context, factory = circuit.eventListenerFactory)
+  remember(listener) { EventListenerLifecycle(listener) }
+  return remember(context, listener) { LocalEventListener(context, listener) }
+}
+
+@Composable
+private fun <UiState : CircuitUiState> PresentedContent(
+  screen: Screen,
+  presenter: Presenter<UiState>,
+  ui: Ui<UiState>,
+  modifier: Modifier,
+  eventListener: EventListener,
+  key: Any?,
+  presentWithLifecycle: Boolean,
+) {
   // While the screen is different, in the eyes of compose its position is _the same_, meaning
   // we need to wrap the ui and presenter in a key() to force recomposition if it changes. A good
   // example case of this is when you have code that calls CircuitContent with a common screen with
@@ -191,6 +253,7 @@ public fun <UiState : CircuitUiState> CircuitContent(
       eventListener.onAfterContent()
     }
   }
+}
 
 /**
  * Remembers a new [EventListener] instance for the given [screen] and [context].
@@ -265,7 +328,7 @@ public inline fun rememberUi(
  * content leaves the composition, and when that composition is abandoned before it is applied, such
  * as when a presenter throws.
  */
-private class EventListenerLifecycle(private val listener: EventListener) : RememberObserver {
+internal class EventListenerLifecycle(private val listener: EventListener) : RememberObserver {
   @OptIn(InternalCircuitApi::class)
   override fun onRemembered() {
     listener.onEnterComposition()

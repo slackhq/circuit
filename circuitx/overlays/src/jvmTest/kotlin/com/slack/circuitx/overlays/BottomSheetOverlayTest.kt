@@ -74,6 +74,27 @@ class BottomSheetOverlayTest {
 
   @Test fun backWhileFinishingKeepsTheResult() = dismissWhileFinishing(::pressBack)
 
+  @Test fun finishTwiceReturnsTheResult() = dismissWhileFinishing(::finishDirectly)
+
+  @Test fun dragUpWhileFinishingDoesNotReopenTheSheet() = dismissWhileFinishing(::dragSheetUp)
+
+  @Test
+  fun finishWhileTheUserHoldsTheSheetReturnsTheResult() {
+    for (overlay in listOf(notDismissible(), dismissible())) {
+      results.clear()
+      runComposeUiTest {
+        showSheet(overlay)
+        onNodeWithTag(CONTENT).performTouchInput {
+          down(center)
+          repeat(5) { moveBy(Offset(0f, 10f)) }
+        }
+        finishDirectly(this)
+        waitForIdle()
+        awaitResult(FINISHED)
+      }
+    }
+  }
+
   @Test
   fun finishFromDismissibleContentReturnsTheResult() = runComposeUiTest {
     showSheet(dismissible())
@@ -127,7 +148,7 @@ class BottomSheetOverlayTest {
     val openingTop = contentTop()
     mainClock.advanceTimeByFrame()
     assertTrue(contentTop() < openingTop, "The sheet should still be opening")
-    runOnUiThread { checkNotNull(sheetNavigator).finish(FINISHED) }
+    finishDirectly(this)
     mainClock.autoAdvance = true
     awaitResult(FINISHED)
   }
@@ -140,8 +161,10 @@ class BottomSheetOverlayTest {
         showSheet(overlay)
         mainClock.autoAdvance = false
         finishFromContent()
-        mainClock.advanceTimeBy(100)
+        // Early enough that a gesture on the top of the content still lands on the sheet
+        mainClock.advanceTimeBy(32)
         assertEquals(emptyList(), results, "The sheet should still be closing")
+        onNodeWithTag(CONTENT).assertIsDisplayed()
         dismiss(this)
         mainClock.autoAdvance = true
         awaitResult(FINISHED)
@@ -170,7 +193,7 @@ class BottomSheetOverlayTest {
     }
     backDispatcher = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher
     Box(
-      Modifier.testTag(CONTENT).fillMaxWidth().height(200.dp).clickable {
+      Modifier.testTag(CONTENT).fillMaxWidth().height(400.dp).clickable {
         navigator.finish(FINISHED)
       }
     )
@@ -200,6 +223,11 @@ class BottomSheetOverlayTest {
     onNodeWithTag(CONTENT).performClick()
   }
 
+  /** Finishes without a click, which takes time and can miss a sheet that is moving. */
+  private fun finishDirectly(test: ComposeUiTest) {
+    test.runOnUiThread { checkNotNull(sheetNavigator).finish(FINISHED) }
+  }
+
   /** Taps the scrim above the sheet. */
   private fun tapOutside(test: ComposeUiTest) {
     test.onNodeWithTag(CONTENT).performTouchInput { click(Offset(centerX, -200f)) }
@@ -207,6 +235,16 @@ class BottomSheetOverlayTest {
 
   private fun swipeSheetDown(test: ComposeUiTest) {
     test.onNodeWithTag(CONTENT).performTouchInput { swipeDown() }
+  }
+
+  /** Grabs the sheet, drags it up slowly, and lets go without a fling. */
+  private fun dragSheetUp(test: ComposeUiTest) {
+    test.onNodeWithTag(CONTENT).performTouchInput {
+      down(topCenter + Offset(0f, 5f))
+      repeat(20) { moveBy(Offset(0f, -15f)) }
+      advanceEventTime(500)
+      up()
+    }
   }
 
   private fun pressBack(test: ComposeUiTest) {

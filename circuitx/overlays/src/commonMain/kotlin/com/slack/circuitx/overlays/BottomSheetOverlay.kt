@@ -9,6 +9,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetDefaults
 import androidx.compose.material3.ModalBottomSheetProperties
+import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -18,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -31,6 +33,9 @@ import com.slack.circuit.overlay.Overlay
 import com.slack.circuit.overlay.OverlayNavigator
 import com.slack.circuit.runtime.InternalCircuitApi
 import com.slack.circuit.runtime.internal.rememberStableCoroutineScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 /**
@@ -185,17 +190,21 @@ private constructor(
         content(model) { result ->
           // This is the OverlayNavigator.finish() callback
           coroutineScope.launch {
+            // Only the first finish hides the sheet. Later ones just replace the result.
+            val isClosing = pendingResult != null
             pendingResult = result
-            sheetState.hide()
-            // The sheet stays Hidden until it has fully opened. If the content finishes before
-            // that, currentValue never changes and the collector below doesn't run.
-            if (!sheetState.isVisible) {
-              navigator.finish(result)
+            if (!isClosing) {
+              sheetState.hideUntilHidden()
+              // The sheet stays Hidden until it has fully opened. If the content finishes before
+              // that, currentValue never changes and the collector below doesn't run.
+              navigator.finish(hiddenResult(pendingResult))
             }
           }
         }
       },
       sheetState = sheetState,
+      // Once the content has finished, a drag must not open the sheet again
+      sheetGesturesEnabled = pendingResult == null,
       shape = sheetShape ?: RoundedCornerShape(32.dp),
       containerColor = sheetContainerColor ?: BottomSheetDefaults.ContainerColor,
       tonalElevation = tonalElevation ?: 0.dp,
@@ -221,6 +230,24 @@ private constructor(
     LaunchedEffect(model, onDismiss) {
       hasShown = true
       sheetState.show()
+    }
+  }
+
+  /**
+   * Hides the sheet and returns once it is hidden. A drag that is in progress, or the settle
+   * animation after it, cancels [SheetState.hide], so this tries again on the next frame. Turn off
+   * the sheet's gestures first, or the user can hold it open.
+   */
+  private suspend fun SheetState.hideUntilHidden() {
+    while (true) {
+      try {
+        hide()
+        return
+      } catch (_: CancellationException) {
+        // Stop if this coroutine was cancelled, and not only the animation
+        currentCoroutineContext().ensureActive()
+        withFrameNanos {}
+      }
     }
   }
 

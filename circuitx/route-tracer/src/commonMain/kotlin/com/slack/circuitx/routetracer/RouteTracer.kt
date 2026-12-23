@@ -16,9 +16,6 @@ import com.slack.circuit.runtime.navigation.NavStackList
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.runtime.ui.Ui
-import kotlin.random.Random
-import kotlin.time.Clock
-import kotlin.time.TimeSource
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
@@ -49,29 +46,11 @@ import kotlinx.coroutines.flow.asStateFlow
  * @param screenPolicy decides the label of each screen.
  */
 @ExperimentalCircuitApi
-public class RouteTracer
-internal constructor(
-  maxEvents: Int,
-  maxTransitions: Int,
-  screenPolicy: RouteScreenPolicy,
-  elapsedMillis: () -> Long,
-  startEpochMillis: Long,
-  salt: Long,
+public class RouteTracer(
+  maxEvents: Int = 200,
+  screenPolicy: RouteScreenPolicy = RouteScreenPolicy.ClassNames,
 ) {
-  public constructor(
-    maxEvents: Int = 200,
-    screenPolicy: RouteScreenPolicy = RouteScreenPolicy.ClassNames,
-  ) : this(
-    maxEvents = maxEvents,
-    maxTransitions = DEFAULT_MAX_TRANSITIONS,
-    screenPolicy = screenPolicy,
-    elapsedMillis = monotonicMillis(),
-    startEpochMillis = Clock.System.now().toEpochMilliseconds(),
-    salt = Random.nextLong(),
-  )
-
-  internal val recorder =
-    RouteRecorder(maxEvents, maxTransitions, screenPolicy, elapsedMillis, startEpochMillis, salt)
+  internal val recorder = RouteRecorder(maxEvents, screenPolicy)
 
   /** Receives reports from Circuit. [addRouteTracer] installs it. */
   internal val capture = RouteCapture(recorder)
@@ -108,15 +87,6 @@ internal constructor(
   @ExperimentalCircuitApi
   public fun interface Listener {
     public fun onEvent(event: RouteEvent, tree: RouteTree)
-  }
-
-  private companion object {
-    const val DEFAULT_MAX_TRANSITIONS = 64
-
-    fun monotonicMillis(): () -> Long {
-      val start = TimeSource.Monotonic.markNow()
-      return { start.elapsedNow().inWholeMilliseconds }
-    }
   }
 }
 

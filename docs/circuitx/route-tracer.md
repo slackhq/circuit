@@ -26,9 +26,9 @@ val circuit = Circuit.Builder()
   .build()
 ```
 
-Navigation code does not change. The tracer finds nested `NavigableCircuitContent` and nested
-`CircuitContent` without more setup. It does not see [SubCircuits](subcircuit.md), because they do
-not report to an `EventListener`. To add overlays to the tree, install [`circuitx-tracing-overlays`](tracing.md#overlays).
+Navigation code does not change. The tracer finds nested `NavigableCircuitContent`,
+`CircuitContent`, and [SubCircuits](subcircuit.md) without more setup. To add overlays to the tree,
+install [`circuitx-tracing-overlays`](tracing.md#overlays).
 
 A presenter that runs inside another presenter is nested in the same screen as content. Presenters
 from `Circuit.presenter()` need no setup. For a presenter that is a dependency, call
@@ -92,7 +92,7 @@ val tracer = RouteTracer(
 A minified build renames classes. Keep the names of screen classes, or use a policy with fixed
 names.
 
-Overlays and traced presenters have no `Screen`. The tracer records their class names,
+Overlays, SubCircuits, and traced presenters have no `Screen`. The tracer records their class names,
 or the name passed to `traced()`. To change or hide them, implement `RouteScreenPolicy` as an object
 and override `contentLabel()`.
 

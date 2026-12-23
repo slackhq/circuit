@@ -24,6 +24,7 @@ Unreleased
 ### Changed
 
 - **circuit-foundation:** `CircuitContent(screen, presenter, ui)` now reports to the event listener factories of the local `Circuit` when you pass no `eventListener`. It also provides a `CircuitContext`, which becomes the parent of nested content. Pass `EventListener.NONE` to keep the old behavior.
+- **circuitx-subcircuit:** SubCircuits now report to `circuitx-tracing` and `circuitx-route-tracer` without setup. The artifact now depends on `circuit-foundation`, and `SubCircuitUiState` extends `CircuitUiState`.
 - Update to Kotlin `2.5.0`.
 
 0.40.0

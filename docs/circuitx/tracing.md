@@ -186,6 +186,11 @@ A route tree shows the screens in the overlay as its children.
 
 `circuitx-tracing-overlays` is experimental. Opt in with `@OptIn(ExperimentalCircuitApi::class)`.
 
+## SubCircuits
+
+Each [SubCircuit](subcircuit.md) in the content of a traced `Circuit` is recorded without setup. Its
+events use the class name of its `SubScreen`.
+
 ## Configuration
 
 Create a `CircuitTracing` to change the screen names or the tracer.

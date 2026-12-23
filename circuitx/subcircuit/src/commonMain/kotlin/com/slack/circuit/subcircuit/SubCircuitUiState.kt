@@ -3,6 +3,7 @@
 package com.slack.circuit.subcircuit
 
 import androidx.compose.runtime.Stable
+import com.slack.circuit.runtime.CircuitUiState
 
 /**
  * Marker interface for state types used in SubCircuit presenters.
@@ -21,4 +22,4 @@ import androidx.compose.runtime.Stable
  * @see SubPresenter
  * @see SubCircuitUiEvent
  */
-@Stable public interface SubCircuitUiState
+@Stable public interface SubCircuitUiState : CircuitUiState

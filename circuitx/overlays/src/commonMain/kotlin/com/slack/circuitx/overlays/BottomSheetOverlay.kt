@@ -144,19 +144,21 @@ private constructor(
   @Composable
   override fun Content(navigator: OverlayNavigator<Result>) {
     var hasShown by remember { mutableStateOf(false) }
+    // Set once the content finishes the overlay, while the sheet is still closing
+    var pendingResult by remember { mutableStateOf<Result?>(null) }
     val sheetState =
       rememberModalBottomSheetState(
         skipPartiallyExpanded = skipPartiallyExpandedState,
         confirmValueChange = { newValue ->
           if (hasShown && newValue == SheetValue.Hidden) {
-            dismissOnTapOutside
+            // This also gates sheetState.hide(), so a finish from the content has to pass
+            dismissOnTapOutside || pendingResult != null
           } else {
             true
           }
         },
       )
 
-    var pendingResult by remember { mutableStateOf<Result?>(null) }
     ModalBottomSheet(
       content = {
         val coroutineScope = rememberStableCoroutineScope()
@@ -170,7 +172,7 @@ private constructor(
               .launch { sheetState.hide() }
               .invokeOnCompletion {
                 if (!sheetState.isVisible) {
-                  navigator.finish(onDismiss!!.invoke())
+                  navigator.finish(hiddenResult(pendingResult))
                 }
               }
           }
@@ -191,9 +193,8 @@ private constructor(
       dragHandle = dragHandle ?: { BottomSheetDefaults.DragHandle() },
       contentWindowInsets = contentWindowInsets,
       onDismissRequest = {
-        // Only possible if dismissOnTapOutside is false
-        check(dismissOnTapOutside)
-        navigator.finish(onDismiss!!.invoke())
+        // Only possible if dismissOnTapOutside is true or the content has already finished
+        navigator.finish(hiddenResult(pendingResult))
       },
       properties = properties,
     )
@@ -204,8 +205,7 @@ private constructor(
           if (hasShown && newValue == SheetValue.Hidden) {
             // This is apparently as close as we can get to an "onDismiss" callback, which
             // unfortunately has no animation
-            val result = pendingResult ?: onDismiss?.invoke() ?: error("no result!")
-            navigator.finish(result)
+            navigator.finish(hiddenResult(pendingResult))
           }
         }
     }
@@ -214,6 +214,14 @@ private constructor(
       sheetState.show()
     }
   }
+
+  /**
+   * Returns the result to finish with once the sheet is hidden. A [pendingResult] from the content
+   * wins over [onDismiss], because the user can still tap outside, swipe, or go back while the
+   * sheet closes.
+   */
+  private fun hiddenResult(pendingResult: Result?): Result =
+    pendingResult ?: onDismiss?.invoke() ?: error("no result!")
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

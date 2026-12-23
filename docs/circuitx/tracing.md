@@ -157,6 +157,35 @@ class DashboardPresenter(profilePresenter: ProfilePresenter) : Presenter<Dashboa
 The events use the class name of the presenter. To change it, pass a name, such as
 `traced("Profile")`. [`circuitx-route-tracer`](route-tracer.md) records these presenters too.
 
+## Overlays
+
+`circuitx-tracing-overlays` reports each overlay to the tracers of the local `Circuit`. It works with
+this artifact and with [`circuitx-route-tracer`](route-tracer.md).
+
+```kotlin
+dependencies {
+  implementation("com.slack.circuit:circuitx-tracing-overlays:<version>")
+}
+```
+
+Pass `rememberTracingOverlayHost()` to `ContentWithOverlays`, inside `CircuitCompositionLocals`.
+
+```kotlin
+CircuitCompositionLocals(circuit) {
+  ContentWithOverlays(overlayHost = rememberTracingOverlayHost()) {
+    NavigableCircuitContent(navigator, navStack)
+  }
+}
+```
+
+The events use the class name of the overlay. A `Circuit.show BottomSheetOverlay` section starts when
+the app calls `show()` and continues when `show()` returns. A flow links the two parts with the first
+composition of the overlay and its screens.
+
+A route tree shows the screens in the overlay as its children.
+
+`circuitx-tracing-overlays` is experimental. Opt in with `@OptIn(ExperimentalCircuitApi::class)`.
+
 ## Configuration
 
 Create a `CircuitTracing` to change the screen names or the tracer.

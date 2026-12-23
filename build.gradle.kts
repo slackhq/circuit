@@ -109,6 +109,7 @@ dependencies {
   dokka(projects.circuitx.overlays)
   dokka(projects.circuitx.routeTracer)
   dokka(projects.circuitx.tracing)
+  dokka(projects.circuitx.tracingOverlays)
 }
 
 val circuitCi: TaskProvider<Task> =

@@ -41,18 +41,13 @@ import java.util.concurrent.atomic.AtomicReference
  *   minified build needs keep rules or a custom function to produce readable names.
  */
 @Stable
-public class CircuitTracing
-internal constructor(
-  private val tracer: Tracer?,
-  private val screenName: (Screen) -> String,
-  /** Returns a monotonic time in nanoseconds. Tests replace it to control the claim window. */
-  private val nanoTime: () -> Long,
+public class CircuitTracing(
+  private val tracer: Tracer? = null,
+  private val screenName: (Screen) -> String = DefaultScreenName,
 ) : EventListener.Factory {
 
-  public constructor(
-    tracer: Tracer? = null,
-    screenName: (Screen) -> String = DefaultScreenName,
-  ) : this(tracer, screenName, System::nanoTime)
+  /** Returns a monotonic time in nanoseconds. Only tests set it, to control the claim window. */
+  internal var nanoTime: () -> Long = System::nanoTime
 
   /**
    * The most recent navigation that changed the current record. One slot is enough, because the

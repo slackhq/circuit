@@ -3,6 +3,7 @@ public final class com/slack/circuitx/tracing/CircuitTracing : com/slack/circuit
 	public static final field CATEGORY Ljava/lang/String;
 	public static final field Companion Lcom/slack/circuitx/tracing/CircuitTracing$Companion;
 	public static final field NAVIGATION_CATEGORY Ljava/lang/String;
+	public fun <init> ()V
 	public fun <init> (Landroidx/tracing/Tracer;Lkotlin/jvm/functions/Function1;)V
 	public synthetic fun <init> (Landroidx/tracing/Tracer;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun create (Lcom/slack/circuit/runtime/screen/Screen;Lcom/slack/circuit/runtime/CircuitContext;)Lcom/slack/circuit/foundation/EventListener;

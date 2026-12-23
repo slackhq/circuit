@@ -152,8 +152,7 @@ class NavigationFlowTest {
   @Test
   fun contentCreatedAfterTheClaimWindowHasNoFlow() = traceTest { fixture ->
     var now = 0L
-    val tracing =
-      CircuitTracing(tracer = fixture.tracer, screenName = DefaultScreenName, nanoTime = { now })
+    val tracing = CircuitTracing(tracer = fixture.tracer).apply { nanoTime = { now } }
     val navStack = SaveableNavStack(HomeScreen).traced(tracing)
     val navigator = Navigator(navStack, onRootPop = {})
 

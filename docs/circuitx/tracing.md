@@ -171,13 +171,3 @@ AndroidX Benchmark 1.5 and later merges in-process events into the traces that i
 Studio system traces do not include them yet. The
 [AndroidX Tracing release notes](https://developer.android.com/jetpack/androidx/releases/tracing)
 have the current status.
-
-## Limitations
-
-- Overlays are not traced.
-- A presenter or UI that Circuit does not call through `CircuitContent` is not traced. This includes
-  a presenter that calls a child presenter's `present()` directly.
-- A navigation interceptor can roll back a `RewriteAll` result that fails. The trace keeps the
-  sections of the navigation events that ran before the failure.
-- Flows use the experimental context propagation API of AndroidX Tracing, which can change in a
-  later release.

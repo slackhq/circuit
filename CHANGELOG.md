@@ -15,6 +15,7 @@ Unreleased
 ### Fixed
 
 - **circuitx-overlays:** Fix `OverlayHost.show()` never returning when content finishes a `BottomSheetOverlay` that has no `onDismiss`.
+- **circuitx-overlays:** Fix `OverlayHost.show()` never returning when content finishes a `BottomSheetOverlay` before the sheet has fully opened.
 - **circuitx-overlays:** Fix `BottomSheetOverlay` returning the `onDismiss` result if the user taps outside while a finished sheet is closing.
 
 0.40.0

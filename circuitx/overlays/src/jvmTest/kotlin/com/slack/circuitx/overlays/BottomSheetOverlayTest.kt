@@ -32,6 +32,7 @@ import com.slack.circuit.overlay.OverlayNavigator
 import com.slack.circuit.overlay.rememberOverlayHost
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** Tests how each form of [BottomSheetOverlay] returns its result to the caller of `show()`. */
 @OptIn(ExperimentalTestApi::class, ExperimentalMaterial3Api::class)
@@ -42,6 +43,9 @@ class BottomSheetOverlayTest {
 
   /** Receives back events inside the sheet, which has its own window. */
   private var backDispatcher: NavigationEventDispatcher? = null
+
+  /** The navigator given to the content of the current sheet. */
+  private var sheetNavigator: OverlayNavigator<String>? = null
 
   @Test
   fun finishFromContentReturnsTheResult() = runComposeUiTest {
@@ -78,6 +82,23 @@ class BottomSheetOverlayTest {
   }
 
   @Test
+  fun finishBeforeTheSheetOpensReturnsTheResult() = runComposeUiTest {
+    setOverlay(notDismissible(finishImmediately = true))
+    awaitResult(FINISHED)
+  }
+
+  @Test
+  fun finishBeforeTheDismissibleSheetOpensReturnsTheResult() = runComposeUiTest {
+    setOverlay(dismissible(finishImmediately = true))
+    awaitResult(FINISHED)
+  }
+
+  @Test fun finishWhileTheSheetOpensReturnsTheResult() = finishWhileOpening(notDismissible())
+
+  @Test
+  fun finishWhileTheDismissibleSheetOpensReturnsTheResult() = finishWhileOpening(dismissible())
+
+  @Test
   fun tapOutsideReturnsTheOnDismissResult() = runComposeUiTest {
     showSheet(dismissible())
     tapOutside(this)
@@ -98,6 +119,19 @@ class BottomSheetOverlayTest {
     awaitResult(DISMISSED)
   }
 
+  /** Finishes [overlay] part way through its opening animation. */
+  private fun finishWhileOpening(overlay: BottomSheetOverlay<Unit, String>) = runComposeUiTest {
+    mainClock.autoAdvance = false
+    setOverlay(overlay)
+    mainClock.advanceTimeBy(100)
+    val openingTop = contentTop()
+    mainClock.advanceTimeByFrame()
+    assertTrue(contentTop() < openingTop, "The sheet should still be opening")
+    runOnUiThread { checkNotNull(sheetNavigator).finish(FINISHED) }
+    mainClock.autoAdvance = true
+    awaitResult(FINISHED)
+  }
+
   /** Runs [dismiss] part way through the closing animation that a finish starts, for both forms. */
   private fun dismissWhileFinishing(dismiss: (ComposeUiTest) -> Unit) {
     for (overlay in listOf(notDismissible(), dismissible())) {
@@ -116,18 +150,24 @@ class BottomSheetOverlayTest {
   }
 
   /** A sheet that only its content can finish. */
-  private fun notDismissible() =
-    BottomSheetOverlay<Unit, String>(model = Unit) { _, navigator -> SheetContent(navigator) }
-
-  /** A sheet that the user can also dismiss. */
-  private fun dismissible() =
-    BottomSheetOverlay<Unit, String>(model = Unit, onDismiss = { DISMISSED }) { _, navigator ->
-      SheetContent(navigator)
+  private fun notDismissible(finishImmediately: Boolean = false) =
+    BottomSheetOverlay<Unit, String>(model = Unit) { _, navigator ->
+      SheetContent(navigator, finishImmediately)
     }
 
-  /** Content that finishes the sheet when clicked. */
+  /** A sheet that the user can also dismiss. */
+  private fun dismissible(finishImmediately: Boolean = false) =
+    BottomSheetOverlay<Unit, String>(model = Unit, onDismiss = { DISMISSED }) { _, navigator ->
+      SheetContent(navigator, finishImmediately)
+    }
+
+  /** Content that finishes the sheet when clicked, or as soon as it composes. */
   @Composable
-  private fun SheetContent(navigator: OverlayNavigator<String>) {
+  private fun SheetContent(navigator: OverlayNavigator<String>, finishImmediately: Boolean) {
+    sheetNavigator = navigator
+    if (finishImmediately) {
+      LaunchedEffect(Unit) { navigator.finish(FINISHED) }
+    }
     backDispatcher = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher
     Box(
       Modifier.testTag(CONTENT).fillMaxWidth().height(200.dp).clickable {
@@ -136,14 +176,22 @@ class BottomSheetOverlayTest {
     )
   }
 
-  /** Shows [overlay] and waits until its sheet is open. */
-  private fun ComposeUiTest.showSheet(overlay: BottomSheetOverlay<Unit, String>) {
+  /** Sets content that shows [overlay] and records its result. */
+  private fun ComposeUiTest.setOverlay(overlay: BottomSheetOverlay<Unit, String>) {
     setContent {
       ContentWithOverlays(overlayHost = rememberOverlayHost()) {
         val overlayHost = LocalOverlayHost.current
         LaunchedEffect(overlay) { results += overlayHost.show(overlay) }
       }
     }
+  }
+
+  private fun ComposeUiTest.contentTop(): Float =
+    onNodeWithTag(CONTENT).fetchSemanticsNode().positionInRoot.y
+
+  /** Shows [overlay] and waits until its sheet is open. */
+  private fun ComposeUiTest.showSheet(overlay: BottomSheetOverlay<Unit, String>) {
+    setOverlay(overlay)
     waitForIdle()
     onNodeWithTag(CONTENT).assertIsDisplayed()
   }

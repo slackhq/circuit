@@ -150,9 +150,13 @@ private constructor(
       rememberModalBottomSheetState(
         skipPartiallyExpanded = skipPartiallyExpandedState,
         confirmValueChange = { newValue ->
-          if (hasShown && newValue == SheetValue.Hidden) {
-            // This also gates sheetState.hide(), so a finish from the content has to pass
-            dismissOnTapOutside || pendingResult != null
+          // This also gates sheetState.hide() and sheetState.show()
+          if (pendingResult != null) {
+            // The content has finished, so the sheet can only close. A show() that runs after an
+            // early finish must not open it again.
+            newValue == SheetValue.Hidden
+          } else if (hasShown && newValue == SheetValue.Hidden) {
+            dismissOnTapOutside
           } else {
             true
           }
@@ -183,6 +187,11 @@ private constructor(
           coroutineScope.launch {
             pendingResult = result
             sheetState.hide()
+            // The sheet stays Hidden until it has fully opened. If the content finishes before
+            // that, currentValue never changes and the collector below doesn't run.
+            if (!sheetState.isVisible) {
+              navigator.finish(result)
+            }
           }
         }
       },

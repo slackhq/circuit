@@ -96,6 +96,13 @@ Overlays, SubCircuits, and traced presenters have no `Screen`. The tracer record
 or the name passed to `traced()`. To change or hide them, implement `RouteScreenPolicy` as an object
 and override `contentLabel()`.
 
+To leave some of them out of the tree and the history, set `includeContent`. For example, each item of
+a long list adds an event when it appears and another when it leaves.
+
+```kotlin
+val tracer = RouteTracer(includeContent = { content -> content !is ProfileCardScreen })
+```
+
 `mark(name, attributes)` adds a breadcrumb for state that the tracer cannot see, such as the page of
 a pager. The policy does not apply to these marks, so pass only values that are safe to export.
 

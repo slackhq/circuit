@@ -193,7 +193,7 @@ events use the class name of its `SubScreen`.
 
 ## Configuration
 
-Create a `CircuitTracing` to change the screen names or the tracer.
+Create a `CircuitTracing` to change the screen names, the tracer, or the content that is recorded.
 
 ```kotlin
 val tracing = CircuitTracing(screenName = { screen -> screen.analyticsName })
@@ -210,6 +210,13 @@ stable, and free of user data.
 
 A minified build renames screen classes. Add keep rules for the screen names or set `screenName` to
 get readable traces from a release build.
+
+To leave out some overlays, SubCircuits, or traced presenters, set `includeContent`. For example, the
+items of a long list create many events as the user scrolls.
+
+```kotlin
+val tracing = CircuitTracing(includeContent = { content -> content !is ProfileCardScreen })
+```
 
 `CircuitTracing` records to `Tracer.global` by default. Set `tracer` to record to a different driver,
 such as `CircuitTracing(tracer = { driver.tracer })` in a test.

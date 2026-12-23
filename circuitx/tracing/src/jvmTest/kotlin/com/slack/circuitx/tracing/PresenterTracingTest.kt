@@ -49,6 +49,26 @@ class PresenterTracingTest {
   }
 
   @Test
+  fun aPresenterThatIsNotIncludedIsRunAndNotRecorded() = traceTest { fixture ->
+    val tracing = CircuitTracing(tracer = { fixture.tracer }, includeContent = { it != "Skipped" })
+    val state = mutableStateOf<TestState>(TestState.Loading)
+    val circuit =
+      parentCircuit(fixture, tracing) { _, _ ->
+        ParentPresenter(ParentPresenter(StatePresenter(state).traced("Kept")).traced("Skipped"))
+      }
+
+    runComposeUiTest {
+      setContent { CircuitCompositionLocals(circuit) { CircuitContent(HomeScreen) } }
+      waitForIdle()
+
+      val events = fixture.events()
+      // The presenter inside the skipped one is recorded in the closest section.
+      assertThat(events.paths()).contains("Circuit.present HomeScreen > Circuit.present Kept")
+      assertThat(events.paths().filter { "Skipped" in it }).isEmpty()
+    }
+  }
+
+  @Test
   fun aPresenterThatAnotherPresenterResolvesIsRecordedByScreen() = traceTest { fixture ->
     val circuit =
       parentCircuit(fixture) { navigator, context ->
@@ -116,6 +136,7 @@ class PresenterTracingTest {
   /** Returns a traced circuit where [createParent] makes the presenter of [HomeScreen]. */
   private fun parentCircuit(
     fixture: TraceDriverFixture,
+    tracing: CircuitTracing = CircuitTracing(tracer = { fixture.tracer }),
     createParent: (Navigator, CircuitContext) -> Presenter<TestState>,
   ): Circuit =
     Circuit.Builder()
@@ -124,7 +145,7 @@ class PresenterTracingTest {
       }
       .addUi<HomeScreen, TestState> { _, _ -> }
       .addPresenter<DetailScreen, TestState>(StatePresenter(mutableStateOf(TestState.Loading)))
-      .addTracing(CircuitTracing(tracer = { fixture.tracer }))
+      .addTracing(tracing)
       .build()
 }
 

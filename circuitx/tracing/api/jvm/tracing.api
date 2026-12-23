@@ -18,9 +18,3 @@ public final class com/slack/circuitx/tracing/CircuitTracingKt {
 	public static synthetic fun addTracing$default (Lcom/slack/circuit/foundation/Circuit$Builder;Lcom/slack/circuitx/tracing/CircuitTracing;ILjava/lang/Object;)Lcom/slack/circuit/foundation/Circuit$Builder;
 }
 
-public final class com/slack/circuitx/tracing/TracingNavStackKt {
-	public static final fun rememberTracingNavStack (Lcom/slack/circuit/runtime/navigation/NavStack;Lcom/slack/circuitx/tracing/CircuitTracing;Landroidx/compose/runtime/Composer;II)Lcom/slack/circuit/runtime/navigation/NavStack;
-	public static final fun traced (Lcom/slack/circuit/runtime/navigation/NavStack;Lcom/slack/circuitx/tracing/CircuitTracing;)Lcom/slack/circuit/runtime/navigation/NavStack;
-	public static synthetic fun traced$default (Lcom/slack/circuit/runtime/navigation/NavStack;Lcom/slack/circuitx/tracing/CircuitTracing;ILjava/lang/Object;)Lcom/slack/circuit/runtime/navigation/NavStack;
-}
-

@@ -41,6 +41,8 @@ Pass the traced `NavStack` to both `rememberCircuitNavigator` and `NavigableCirc
 change of the stack then goes through it. This includes interceptors, system back, and answering
 navigators. Navigator wrappers need no changes.
 
+`rememberTracingNavStack()` is experimental. Opt in with `@OptIn(ExperimentalCircuitApi::class)`.
+
 ### Install a trace driver
 
 Circuit records nothing until the app installs a trace driver.

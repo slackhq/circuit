@@ -1,10 +1,13 @@
 // Copyright (C) 2026 Slack Technologies, LLC
 // SPDX-License-Identifier: Apache-2.0
+@file:OptIn(ExperimentalCircuitApi::class)
+
 package com.slack.circuitx.tracing
 
 import com.google.common.truth.Truth.assertThat
 import com.slack.circuit.foundation.Navigator
 import com.slack.circuit.foundation.navstack.SaveableNavStack
+import com.slack.circuit.runtime.ExperimentalCircuitApi
 import com.slack.circuit.runtime.Navigator.StateOptions
 import com.slack.circuit.runtime.navigation.NavStack
 import kotlin.test.Test

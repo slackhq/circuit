@@ -5,6 +5,7 @@ package com.slack.circuitx.tracing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.tracing.ExperimentalContextPropagation
+import com.slack.circuit.runtime.ExperimentalCircuitApi
 import com.slack.circuit.runtime.navigation.NavStack
 import com.slack.circuit.runtime.navigation.NavStack.Record
 import com.slack.circuit.runtime.screen.Screen
@@ -21,6 +22,7 @@ import com.slack.circuit.runtime.screen.Screen
  *
  * @see traced
  */
+@ExperimentalCircuitApi
 @Composable
 public fun <R : Record> rememberTracingNavStack(
   navStack: NavStack<R>,
@@ -39,6 +41,7 @@ public fun <R : Record> rememberTracingNavStack(
  * A call that changes the current record starts a flow. The first composition of the new current
  * record joins that flow when its `Circuit` has the same [tracing] installed.
  */
+@ExperimentalCircuitApi
 public fun <R : Record> NavStack<R>.traced(
   tracing: CircuitTracing = CircuitTracing.Default
 ): NavStack<R> {

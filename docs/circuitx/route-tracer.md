@@ -117,3 +117,6 @@ val pathExporter = RouteExporter { trace -> trace.current.toPathString() }
 
 `RouteTrace.treeAfter(n)` returns the tree after the first `n` retained events, so an exporter
 can step through the history.
+
+To get the same times in every run of a test, pass a `clock` and a `timeSource`, such as the
+`TestTimeSource` from the Kotlin standard library.

@@ -13,6 +13,8 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TestTimeSource
 
 class RouteRecorderTest {
 
@@ -497,15 +499,15 @@ class RouteRecorderTest {
 
   @Test
   fun anAbandonedScreenIsKeptWithItsTime() {
-    val clock = TestClock()
-    val recorder = testRecorder(clock = clock)
+    val time = TestTimeSource()
+    val recorder = testRecorder(timeSource = time)
     val host = Any()
     recorder.report(host, "A [B]")
     val before = recorder.snapshot()
 
-    clock.millis = 120
+    time += 120.milliseconds
     val token = recorder.stageRecordContent(host, "B", NamedScreen("B"))
-    clock.millis = 150
+    time += 30.milliseconds
     recorder.dispose(token)
 
     val after = recorder.snapshot()

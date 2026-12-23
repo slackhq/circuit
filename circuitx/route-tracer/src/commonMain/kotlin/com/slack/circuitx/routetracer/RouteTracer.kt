@@ -16,6 +16,8 @@ import com.slack.circuit.runtime.navigation.NavStackList
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.runtime.ui.Ui
+import kotlin.time.Clock
+import kotlin.time.TimeSource
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
@@ -44,13 +46,18 @@ import kotlinx.coroutines.flow.asStateFlow
  * @param maxEvents the number of events that [snapshot] keeps. Older events are applied to
  *   [RouteTrace.initial] and dropped.
  * @param screenPolicy decides the label of each screen.
+ * @param clock gives [RouteTrace.startEpochMillis]. The tracer reads it once, when it is created.
+ * @param timeSource measures the time of each event. A test can pass a fake [clock] and
+ *   [timeSource] to get the same times in every run.
  */
 @ExperimentalCircuitApi
 public class RouteTracer(
   maxEvents: Int = 200,
   screenPolicy: RouteScreenPolicy = RouteScreenPolicy.ClassNames,
+  clock: Clock = Clock.System,
+  timeSource: TimeSource = TimeSource.Monotonic,
 ) {
-  internal val recorder = RouteRecorder(maxEvents, screenPolicy)
+  internal val recorder = RouteRecorder(maxEvents, screenPolicy, clock, timeSource)
 
   /** Receives reports from Circuit. [addRouteTracer] installs it. */
   internal val capture = RouteCapture(recorder)

@@ -52,14 +52,14 @@ internal class RecordReport(val key: String, val screen: Screen)
  *
  * A lock guards all state. Listeners run after the lock is released.
  *
- * Tests replace [elapsedMillis], [startEpochMillis], and [salt] to get the same output each time.
+ * Tests set [salt] to get the same record ids each time.
  */
 internal class RouteRecorder(
   private val maxEvents: Int,
   private val policy: RouteScreenPolicy,
+  clock: Clock,
+  timeSource: TimeSource,
   private val maxTransitions: Int = 64,
-  private val elapsedMillis: () -> Long = monotonicMillis(),
-  private val startEpochMillis: Long = Clock.System.now().toEpochMilliseconds(),
   private val salt: Long = Random.nextLong(),
 ) {
   init {
@@ -88,6 +88,9 @@ internal class RouteRecorder(
   private class Registration(val listener: RouteTracer.Listener)
 
   private class Emission(val event: RouteEvent, val tree: RouteTree)
+
+  private val startEpochMillis = clock.now().toEpochMilliseconds()
+  private val start = timeSource.markNow()
 
   private val lock = SynchronizedObject()
 
@@ -128,6 +131,9 @@ internal class RouteRecorder(
     synchronized(lock) { listeners = listeners + registration }
     return AutoCloseable { synchronized(lock) { listeners = listeners - registration } }
   }
+
+  /** The time since this recorder was created. */
+  private fun elapsedMillis(): Long = start.elapsedNow().inWholeMilliseconds
 
   fun snapshot(): RouteTrace =
     synchronized(lock) {
@@ -479,12 +485,6 @@ internal class RouteRecorder(
 }
 
 private fun RouteRecord.toEntry(): RouteEntry = RouteEntry(id, screen)
-
-/** Returns a clock that starts at zero now and does not follow changes of the system time. */
-private fun monotonicMillis(): () -> Long {
-  val start = TimeSource.Monotonic.markNow()
-  return { start.elapsedNow().inWholeMilliseconds }
-}
 
 /**
  * Describes the change of the path from the root record to the current record. Returns null when

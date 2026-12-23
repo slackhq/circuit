@@ -8,28 +8,31 @@ import com.slack.circuit.runtime.ExperimentalCircuitApi
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TestTimeSource
 
 class TextRouteExporterTest {
 
   private fun trace(maxEvents: Int = 1000): RouteTrace {
-    val clock = TestClock()
-    val recorder = testRecorder(maxEvents = maxEvents, clock = clock)
+    val time = TestTimeSource()
+    val recorder = testRecorder(maxEvents = maxEvents, timeSource = time)
     val outer = Any()
     val inner = Any()
     recorder.report(outer, "[Home]")
-    clock.millis = 12_000
+    time += 12.seconds
     recorder.report(outer, "Home [Inbox]")
-    clock.millis = 18_250
+    time += 6250.milliseconds
     recorder.report(outer, "Home Inbox [Thread]")
-    clock.millis = 21_000
+    time += 2750.milliseconds
     recorder.report(outer, "Home [Inbox] Thread")
     val inbox = recorder.compose(outer, "Inbox")
     recorder.report(inner, "Account [Notifications]", parent = inbox)
     recorder.mark("tab", mapOf("name" to "Unread"))
-    clock.millis = 21_500
+    time += 500.milliseconds
     recorder.dispose(recorder.stageContent(NamedScreen("Composer"), inbox))
     recorder.stageContent(NamedScreen("Preview"), inbox)
-    clock.millis = 21_540
+    time += 40.milliseconds
     return recorder.snapshot()
   }
 

@@ -6,29 +6,33 @@ package com.slack.circuitx.routetracer
 
 import com.slack.circuit.runtime.ExperimentalCircuitApi
 import com.slack.circuit.runtime.screen.Screen
+import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlin.time.TestTimeSource
+import kotlin.time.TimeSource
 
 /** A screen whose label is [name]. The record key of a test stack is also the name. */
 internal data class NamedScreen(val name: String) : Screen
 
 internal val NamePolicy = RouteScreenPolicy { ScreenLabel((it as NamedScreen).name) }
 
-/** A clock that tests move by hand. */
-internal class TestClock {
-  var millis = 0L
+/** A clock that always shows the same time. */
+internal class FixedClock(private val epochMillis: Long) : Clock {
+  override fun now(): Instant = Instant.fromEpochMilliseconds(epochMillis)
 }
 
 internal fun testRecorder(
   maxEvents: Int = 1000,
   maxTransitions: Int = 64,
   policy: RouteScreenPolicy = NamePolicy,
-  clock: TestClock = TestClock(),
+  timeSource: TimeSource = TestTimeSource(),
 ): RouteRecorder =
   RouteRecorder(
     maxEvents = maxEvents,
-    maxTransitions = maxTransitions,
     policy = policy,
-    elapsedMillis = { clock.millis },
-    startEpochMillis = 0,
+    clock = FixedClock(0),
+    timeSource = timeSource,
+    maxTransitions = maxTransitions,
     salt = 42,
   )
 

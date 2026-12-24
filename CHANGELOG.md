@@ -10,7 +10,7 @@ Unreleased
 
 ### Changed
 
-- Update to Kotlin `2.5.0`.
+- Update to Kotlin `2.5.20-Beta1`.
 
 0.40.0
 ------

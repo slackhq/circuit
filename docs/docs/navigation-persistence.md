@@ -46,12 +46,21 @@ Kotlin Multiplatform apps without a supported DI framework can register their `@
 
 `CircuitCompositionLocals(circuit)` creates a registry-backed fallback when no static or inherited saver is available. Call `rememberDefaultCircuitSaver()` when you need to pass or combine that saver explicitly. It uses the Compose `SaveableStateRegistry` in its current composition scope and accepts only values that registry can save.
 
-On Android, the registry accepts values that can be stored in a `Bundle`. `Parcelable` is one option. For common-code values, annotate the class with `@Parcelize` and implement `ParcelableScreen` or `ParcelablePopResult`. These interfaces add `Parcelable` on Android and remain plain `Screen` or `PopResult` subtypes elsewhere.
+On Android, the registry accepts values that can be stored in a `Bundle`. With Kotlin 2.5.20-Beta1 or later, apply the Kotlin Parcelize plugin in the multiplatform module and enable its experimental option in `build.gradle.kts`:
+
+```kotlin
+@OptIn(org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi::class)
+parcelize { implicitlyAddParcelableSupertype.set(true) }
+```
+
+In `commonMain`, annotate a `Screen` or `PopResult` with `kotlinx.parcelize.Parcelize`. The compiler adds `android.os.Parcelable` on Android.
 
 ```kotlin
 @Parcelize
-data object HomeScreen : ParcelableScreen
+data object HomeScreen : Screen
 ```
+
+If you use the default Parcelize settings, implement `ParcelableScreen` or `ParcelablePopResult` to supply the Android supertype.
 
 `@Serializable` does not make an object directly acceptable to the platform registry. Use `SerializableCircuitSaver` or `ReflectiveSerializableCircuitSaver` to persist those values.
 
@@ -150,7 +159,7 @@ abstract class CircuitSaver protected constructor() {
 `Screen` and `PopResult` no longer extend `Parcelable` on Android. Choose a persistence strategy for every saveable navigation stack:
 
 - If you already use `SerializableCircuitSaver` or `ReflectiveSerializableCircuitSaver`, remove `@Parcelize`, use `Screen` or `PopResult` directly, and keep the serializing saver.
-- To keep Parcelable persistence, retain `@Parcelize`, change `Screen` to `ParcelableScreen` or `PopResult` to `ParcelablePopResult`, and use the automatic registry-backed fallback.
+- To keep Parcelable persistence, retain `@Parcelize` and follow the [registry-backed persistence setup](#registry-backed-persistence).
 - To migrate gradually, put the serializing saver before the registry-backed fallback with `setCircuitSaver { fallbackSaver -> serializableCircuitSaver + fallbackSaver }`. Converted types use serialization while remaining Parcelable types continue using the platform registry.
 - To disable navigation persistence, configure `CircuitSaver.NoOp`. Plain `Screen` and `PopResult` types need no persistence annotations.
 

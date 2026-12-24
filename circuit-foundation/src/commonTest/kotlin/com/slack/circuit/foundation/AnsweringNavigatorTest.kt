@@ -11,7 +11,6 @@ import app.cash.turbine.Turbine
 import com.slack.circuit.backstack.BackStack
 import com.slack.circuit.backstack.SaveableBackStack
 import com.slack.circuit.backstack.rememberSaveableBackStack
-import com.slack.circuit.internal.runtime.Parcelize
 import com.slack.circuit.runtime.CircuitUiState
 import com.slack.circuit.runtime.GoToNavigator
 import com.slack.circuit.runtime.Navigator
@@ -19,7 +18,6 @@ import com.slack.circuit.runtime.answeringNavigationAvailable as runtimeAnswerin
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.rememberAnsweringNavigator as rememberRuntimeAnsweringNavigator
 import com.slack.circuit.runtime.screen.CircuitSaver
-import com.slack.circuit.runtime.screen.ParcelablePopResult
 import com.slack.circuit.runtime.screen.PopResult
 import com.slack.circuit.runtime.screen.Screen
 import kotlin.test.Test
@@ -27,6 +25,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertSame
 import kotlinx.coroutines.test.runTest
+import kotlinx.parcelize.Parcelize
 
 /**
  * Test verifying that a [PopResult] is returned to a [rememberAnsweringNavigator] across a
@@ -248,7 +247,7 @@ class AnsweringNavigatorTest {
 }
 
 @Parcelize
-private open class SuperPopResult : ParcelablePopResult {
+private open class SuperPopResult : PopResult {
   @Parcelize class SubPopResult : SuperPopResult()
 }
 

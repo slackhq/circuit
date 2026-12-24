@@ -2703,6 +2703,184 @@ class CircuitSymbolProcessorTest {
     )
   }
 
+  @Test
+  fun presenterFunction_withoutComposeUiOnClasspath() {
+    // A module can have presenters and no Compose UI, like the shared module of a SwiftUI app.
+    // Every other test inherits the host classpath, which has Compose UI. This one compiles
+    // against stubs, so `androidx.compose.ui.Modifier` is absent.
+    val sourceFile =
+      kotlin(
+        "CounterPresenter.kt",
+        """
+        package test
+
+        import androidx.compose.runtime.Composable
+        import com.slack.circuit.codegen.annotations.CircuitInject
+        import com.slack.circuit.runtime.CircuitUiState
+        import com.slack.circuit.runtime.Navigator
+        import com.slack.circuit.runtime.screen.Screen
+
+        object CounterScreen : Screen {
+          data class State(val count: Int) : CircuitUiState
+        }
+
+        @CircuitInject(CounterScreen::class, AppScope::class)
+        @Composable
+        fun CounterPresenter(navigator: Navigator): CounterScreen.State {
+          throw NotImplementedError()
+        }
+        """
+          .trimIndent(),
+      )
+    val compilation =
+      KotlinCompilation().apply {
+        jvmTarget = "11"
+        sources = listOf(sourceFile, appScope, metroSymbols) + presenterRuntimeStubs
+        // Do not inherit the host classpath, so Compose UI is absent.
+        inheritClassPath = false
+        configureKsp {
+          kspProcessorOptions += CircuitOptions.MODE to CodegenMode.METRO.name
+          symbolProcessorProviders += CircuitSymbolProcessorProvider()
+        }
+      }
+    val result = compilation.compile()
+    assertThat(result.exitCode).isEqualTo(ExitCode.OK)
+    val generated = File(compilation.kspSourcesDir, "kotlin/test/CounterPresenterFactory.kt")
+    if (!generated.exists()) {
+      throw AssertionError("No presenter factory was generated\n${result.messages}")
+    }
+    val content = generated.readText()
+    assertThat(content).contains("@ContributesIntoSet(AppScope::class)")
+    assertThat(content).contains("public class CounterPresenterFactory : Presenter.Factory {")
+    assertThat(content)
+      .contains("CounterScreen -> presenterOf { CounterPresenter(navigator = navigator) }")
+  }
+
+  @Test
+  fun uiFunction_withoutComposeUiOnClasspath() {
+    // `Modifier` is an unresolved type here. The processor must report that and not throw.
+    val sourceFile =
+      kotlin(
+        "Counter.kt",
+        """
+        package test
+
+        import androidx.compose.runtime.Composable
+        import androidx.compose.ui.Modifier
+        import com.slack.circuit.codegen.annotations.CircuitInject
+        import com.slack.circuit.runtime.CircuitUiState
+        import com.slack.circuit.runtime.screen.Screen
+
+        object CounterScreen : Screen {
+          data class State(val count: Int) : CircuitUiState
+        }
+
+        @CircuitInject(CounterScreen::class, AppScope::class)
+        @Composable
+        fun Counter(state: CounterScreen.State, modifier: Modifier) {
+
+        }
+        """
+          .trimIndent(),
+      )
+    val compilation =
+      KotlinCompilation().apply {
+        jvmTarget = "11"
+        sources = listOf(sourceFile, appScope, metroSymbols) + presenterRuntimeStubs
+        // Do not inherit the host classpath, so Compose UI is absent.
+        inheritClassPath = false
+        configureKsp {
+          kspProcessorOptions += CircuitOptions.MODE to CodegenMode.METRO.name
+          symbolProcessorProviders += CircuitSymbolProcessorProvider()
+        }
+      }
+    val result = compilation.compile()
+    assertThat(result.exitCode).isEqualTo(ExitCode.COMPILATION_ERROR)
+    assertThat(result.messages)
+      .contains(
+        "UI composable functions need androidx.compose.ui.Modifier, which is not on the classpath."
+      )
+  }
+
+  /**
+   * Stubs of the Circuit and Compose runtime types that a presenter needs. A compilation that uses
+   * them in place of the host classpath has no Compose UI.
+   */
+  private val presenterRuntimeStubs =
+    listOf(
+      kotlin(
+        "Composable.kt",
+        """
+        package androidx.compose.runtime
+
+        @Target(AnnotationTarget.FUNCTION, AnnotationTarget.TYPE)
+        @Retention(AnnotationRetention.BINARY)
+        annotation class Composable
+        """
+          .trimIndent(),
+      ),
+      kotlin(
+        "CircuitRuntime.kt",
+        """
+        package com.slack.circuit.runtime
+
+        interface CircuitUiState
+        interface Navigator
+        class CircuitContext
+        """
+          .trimIndent(),
+      ),
+      kotlin(
+        "Screen.kt",
+        """
+        package com.slack.circuit.runtime.screen
+
+        interface Screen
+        """
+          .trimIndent(),
+      ),
+      kotlin(
+        "PresenterRuntime.kt",
+        """
+        package com.slack.circuit.runtime.presenter
+
+        import androidx.compose.runtime.Composable
+        import com.slack.circuit.runtime.CircuitContext
+        import com.slack.circuit.runtime.CircuitUiState
+        import com.slack.circuit.runtime.Navigator
+        import com.slack.circuit.runtime.screen.Screen
+
+        interface Presenter<UiState : CircuitUiState> {
+          @Composable fun present(): UiState
+
+          fun interface Factory {
+            fun create(screen: Screen, navigator: Navigator, context: CircuitContext): Presenter<*>?
+          }
+        }
+
+        inline fun <UiState : CircuitUiState> presenterOf(
+          crossinline body: @Composable () -> UiState
+        ): Presenter<UiState> {
+          throw NotImplementedError()
+        }
+        """
+          .trimIndent(),
+      ),
+      kotlin(
+        "CircuitInject.kt",
+        """
+        package com.slack.circuit.codegen.annotations
+
+        import com.slack.circuit.runtime.screen.Screen
+        import kotlin.reflect.KClass
+
+        @Target(AnnotationTarget.CLASS, AnnotationTarget.FUNCTION)
+        annotation class CircuitInject(val screen: KClass<out Screen>, val scope: KClass<*>)
+        """
+          .trimIndent(),
+      ),
+    )
+
   private fun assertGeneratedFile(
     sourceFile: SourceFile,
     generatedFilePath: String,

@@ -12,6 +12,10 @@ Unreleased
 
 - Update to Kotlin `2.5.0`.
 
+### Fixed
+
+- **circuit-foundation:** A record that a `NavDecoration` shows while another record is current now receives its `rememberAnsweringNavigator` result.
+
 0.40.0
 ------
 

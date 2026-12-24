@@ -12,6 +12,10 @@ Unreleased
 
 - Update to Kotlin `2.5.0`.
 
+### Fixed
+
+- **circuitx-adaptive:** Exclude off-screen end pane and drag handle in `PaneNavDecoration` from accessibility and focus traversal.
+
 0.40.0
 ------
 

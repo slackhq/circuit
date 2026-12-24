@@ -14,6 +14,7 @@ Unreleased
 
 ### Fixed
 
+- **circuitx-adaptive:** Exclude off-screen end pane and drag handle in `PaneNavDecoration` from accessibility and focus traversal.
 - **circuitx-overlays:** Fix `BottomSheetOverlay` sometimes hanging or losing its result after its content calls `finish()`.
 
 0.40.0

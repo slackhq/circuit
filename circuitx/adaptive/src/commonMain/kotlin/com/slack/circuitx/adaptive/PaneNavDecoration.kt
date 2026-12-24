@@ -34,6 +34,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
@@ -42,6 +43,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -360,6 +363,7 @@ public class PaneNavDecoration(
                     }
                 }
                 .then(detailInsets)
+                .offScreen(isSplit && !showsDetail)
             ) {
               // The container is this one call in both layouts, for the same reason.
               val position =
@@ -393,6 +397,7 @@ public class PaneNavDecoration(
             if (dragHandle != null && panes != null) {
               Box(
                 Modifier.layoutId(DragHandleId)
+                  .offScreen(!canDrag)
                   .draggable(
                     state = dragState,
                     orientation = Orientation.Horizontal,
@@ -796,6 +801,22 @@ private class DragMetrics {
         else -> null
       }
     }
+  }
+}
+
+/**
+ * Excludes a child that stays composed off screen from accessibility services and focus traversal,
+ * so screen readers and keyboard navigation cannot reach it while it is not visible.
+ */
+private fun Modifier.offScreen(hidden: Boolean): Modifier {
+  return if (hidden) {
+    clearAndSetSemantics { hideFromAccessibility() }
+      .focusProperties {
+        canFocus = false
+        onEnter = { cancelFocusChange() }
+      }
+  } else {
+    this
   }
 }
 

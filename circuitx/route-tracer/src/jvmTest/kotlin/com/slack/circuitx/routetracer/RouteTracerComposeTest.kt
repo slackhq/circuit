@@ -1,11 +1,16 @@
 // Copyright (C) 2026 Slack Technologies, LLC
 // SPDX-License-Identifier: Apache-2.0
-@file:OptIn(ExperimentalCircuitApi::class, ExperimentalTestApi::class)
+@file:OptIn(
+  ExperimentalCircuitApi::class,
+  ExperimentalTestApi::class,
+  InternalCircuitApi::class,
+)
 
 package com.slack.circuitx.routetracer
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -19,14 +24,17 @@ import com.slack.circuit.foundation.Circuit
 import com.slack.circuit.foundation.CircuitCompositionLocals
 import com.slack.circuit.foundation.CircuitContent
 import com.slack.circuit.foundation.EventListener
+import com.slack.circuit.foundation.InstrumentedContent
 import com.slack.circuit.foundation.NavDecoration
 import com.slack.circuit.foundation.NavigableCircuitContent
 import com.slack.circuit.foundation.Navigator
 import com.slack.circuit.foundation.NavigatorDefaults
+import com.slack.circuit.foundation.instrumentedShow
 import com.slack.circuit.foundation.navstack.SaveableNavStack
 import com.slack.circuit.foundation.traced
 import com.slack.circuit.runtime.CircuitUiState
 import com.slack.circuit.runtime.ExperimentalCircuitApi
+import com.slack.circuit.runtime.InternalCircuitApi
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.Navigator.StateOptions
 import com.slack.circuit.runtime.navigation.NavArgument
@@ -427,6 +435,71 @@ class RouteTracerComposeTest {
     waitForIdle()
     assertEquals("content Home\n", shape())
   }
+
+  @Test
+  fun contentThatIsNotIncludedAddsNothingToTheHistory() {
+    val everything = routeWithSkippedContent(RouteTracer())
+    assertEquals("Home [Skipped presenter, Kept presenter, Skipped [Pane]]", everything.path())
+    assertEquals(listOf("show Skipped", "close Skipped"), everything.marks())
+
+    val filtered =
+      routeWithSkippedContent(
+        RouteTracer(includeContent = { it !is Skipped && it != "Skipped presenter" })
+      )
+    // The screen inside the skipped content is nested in what contains that content.
+    assertEquals("Home [Kept presenter, Pane]", filtered.path())
+    assertEquals(emptyList(), filtered.marks())
+    assertEquals(3, filtered.events.size)
+  }
+
+  @Test
+  fun contentIsLeftOutWhenIncludeContentThrows() {
+    val trace = routeWithSkippedContent(RouteTracer(includeContent = { error("failed") }))
+    assertEquals("Home [Pane]", trace.path())
+    assertEquals(emptyList(), trace.marks())
+  }
+
+  /** Content without a screen, such as an overlay or a SubCircuit. */
+  private class Skipped
+
+  /**
+   * Shows [Skipped] content with [Pane] in it, next to two traced presenters, in the content of
+   * [Home]. Also runs a show call that returns at once.
+   */
+  private fun routeWithSkippedContent(tracer: RouteTracer): RouteTrace {
+    val circuit = circuit.newBuilder().addRouteTracer(tracer).build()
+    val source = Skipped()
+    val parent = presenterOf {
+      remember { presenterOf { State }.traced("Skipped presenter") }.present()
+      remember { presenterOf { State }.traced("Kept presenter") }.present()
+      State
+    }
+    var result: String? = null
+    lateinit var trace: RouteTrace
+    runComposeUiTest {
+      setContent {
+        CircuitCompositionLocals(circuit) {
+          CircuitContent(
+            Home,
+            parent,
+            com.slack.circuit.runtime.ui.ui<State> { _, _ ->
+              InstrumentedContent(source) { CircuitContent(Pane) }
+            },
+          )
+          LaunchedEffect(Unit) { result = circuit.instrumentedShow(source) { "shown" } }
+        }
+      }
+      waitForIdle()
+      trace = tracer.snapshot()
+    }
+    assertEquals("shown", result)
+    return trace
+  }
+
+  private fun RouteTrace.path(): String = current.toPathString()
+
+  private fun RouteTrace.marks(): List<String> =
+    events.filterIsInstance<RouteEvent.Mark>().map { it.name }
 
   @Test
   fun aPresenterThatThrowsInsideAnotherIsTheLastAbandoned() {

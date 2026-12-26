@@ -39,9 +39,21 @@ kotlin {
     commonMain {
       dependencies {
         api(projects.circuitx.subcircuitCodegenAnnotations)
+        // SubCircuitUiState is a CircuitUiState.
+        api(projects.circuitRuntime)
         api(libs.compose.runtime)
         implementation(libs.compose.foundation)
         implementation(libs.compose.ui)
+        implementation(projects.circuitFoundation)
+      }
+    }
+    jvmTest {
+      dependencies {
+        implementation(compose.desktop.currentOs)
+        implementation(libs.compose.ui.testing.junit)
+        implementation(libs.junit)
+        implementation(libs.kotlin.test)
+        implementation(projects.circuitx.routeTracer)
       }
     }
   }

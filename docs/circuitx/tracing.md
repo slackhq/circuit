@@ -157,9 +157,43 @@ class DashboardPresenter(profilePresenter: ProfilePresenter) : Presenter<Dashboa
 The events use the class name of the presenter. To change it, pass a name, such as
 `traced("Profile")`. [`circuitx-route-tracer`](route-tracer.md) records these presenters too.
 
+## Overlays
+
+`circuitx-tracing-overlays` reports each overlay to the tracers of the local `Circuit`. It works with
+this artifact and with [`circuitx-route-tracer`](route-tracer.md).
+
+```kotlin
+dependencies {
+  implementation("com.slack.circuit:circuitx-tracing-overlays:<version>")
+}
+```
+
+Pass `rememberTracingOverlayHost()` to `ContentWithOverlays`, inside `CircuitCompositionLocals`.
+
+```kotlin
+CircuitCompositionLocals(circuit) {
+  ContentWithOverlays(overlayHost = rememberTracingOverlayHost()) {
+    NavigableCircuitContent(navigator, navStack)
+  }
+}
+```
+
+The events use the class name of the overlay. A `Circuit.show BottomSheetOverlay` section starts when
+the app calls `show()` and continues when `show()` returns. A flow links the two parts with the first
+composition of the overlay and its screens.
+
+A route tree shows the screens in the overlay as its children.
+
+`circuitx-tracing-overlays` is experimental. Opt in with `@OptIn(ExperimentalCircuitApi::class)`.
+
+## SubCircuits
+
+Each [SubCircuit](subcircuit.md) in the content of a traced `Circuit` is recorded without setup. Its
+events use the class name of its `SubScreen`.
+
 ## Configuration
 
-Create a `CircuitTracing` to change the screen names or the tracer.
+Create a `CircuitTracing` to change the screen names, the tracer, or the content that is recorded.
 
 ```kotlin
 val tracing = CircuitTracing(screenName = { screen -> screen.analyticsName })
@@ -176,6 +210,13 @@ stable, and free of user data.
 
 A minified build renames screen classes. Add keep rules for the screen names or set `screenName` to
 get readable traces from a release build.
+
+To leave out some overlays, SubCircuits, or traced presenters, set `includeContent`. For example, the
+items of a long list create many events as the user scrolls.
+
+```kotlin
+val tracing = CircuitTracing(includeContent = { content -> content !is ProfileCardScreen })
+```
 
 `CircuitTracing` records to `Tracer.global` by default. Set `tracer` to record to a different driver,
 such as `CircuitTracing(tracer = { driver.tracer })` in a test.

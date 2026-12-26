@@ -23,3 +23,4 @@ These packages differ from Circuit's core artifacts in a few ways:
 | `com.slack.circuit:circuitx-route-tracer`       | [Route Tracer](circuitx/route-tracer.md)             |
 | `com.slack.circuit:circuitx-subcircuit`         | [SubCircuit](circuitx/subcircuit.md)                 |
 | `com.slack.circuit:circuitx-tracing`            | [Tracing](circuitx/tracing.md)                       |
+| `com.slack.circuit:circuitx-tracing-overlays`   | [Tracing](circuitx/tracing.md#overlays)              |

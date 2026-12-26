@@ -78,6 +78,43 @@ class ShowTracingTest {
   }
 
   @Test
+  fun contentThatIsNotIncludedIsShownAndNotRecorded() = traceTest { fixture ->
+    val tracing = CircuitTracing(tracer = { fixture.tracer }, includeContent = { it !is Settings })
+    val circuit = testCircuit(tracing)
+    val source = Settings()
+    var shown by mutableStateOf(false)
+    var returned: String? = null
+
+    runComposeUiTest {
+      setContent {
+        CircuitCompositionLocals(circuit) {
+          LaunchedEffect(Unit) {
+            returned =
+              circuit.instrumentedShow(source) {
+                shown = true
+                "done"
+              }
+          }
+          if (shown) {
+            InstrumentedContent(source) { listener ->
+              listener.onBeforeContent()
+              CircuitContent(ChildScreen)
+              listener.onAfterContent()
+            }
+          }
+        }
+      }
+      waitForIdle()
+
+      val events = fixture.events()
+      assertThat(returned).isEqualTo("done")
+      assertThat(events.paths().filter { "Settings" in it }).isEmpty()
+      // Its screen is recorded, and has no call to link to.
+      assertThat(events.sections("Circuit.content ChildScreen").first().flowIds).isEmpty()
+    }
+  }
+
+  @Test
   fun aScreenThatEntersLaterDoesNotJoinTheFlow() = traceTest { fixture ->
     var now = 0L
     val circuit = testCircuit(CircuitTracing(tracer = { fixture.tracer }, nanoTime = { now }))

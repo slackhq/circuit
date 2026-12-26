@@ -26,9 +26,13 @@ val circuit = Circuit.Builder()
   .build()
 ```
 
-Navigation code does not change. The tracer finds nested `NavigableCircuitContent` and nested
-`CircuitContent` without more setup. It does not see [SubCircuits](subcircuit.md), because they do
-not report to an `EventListener`.
+Navigation code does not change. The tracer finds nested `NavigableCircuitContent`,
+`CircuitContent`, and [SubCircuits](subcircuit.md) without more setup. To add overlays to the tree,
+install [`circuitx-tracing-overlays`](tracing.md#overlays).
+
+A presenter that runs inside another presenter is nested in the same screen as content. Presenters
+from `Circuit.presenter()` need no setup. For a presenter that is a dependency, call
+[`traced()`](tracing.md#presenters-that-run-other-presenters).
 
 `addRouteTracer()` calls `Circuit.Builder.addEventListenerFactory()`. Call it after
 `eventListenerFactory()`, because that function replaces every factory.
@@ -88,8 +92,22 @@ val tracer = RouteTracer(
 A minified build renames classes. Keep the names of screen classes, or use a policy with fixed
 names.
 
+Overlays, SubCircuits, and traced presenters have no `Screen`. The tracer records their class names,
+or the name passed to `traced()`. To change or hide them, implement `RouteScreenPolicy` as an object
+and override `contentLabel()`.
+
+To leave some of them out of the tree and the history, set `includeContent`. For example, each item of
+a long list adds an event when it appears and another when it leaves.
+
+```kotlin
+val tracer = RouteTracer(includeContent = { content -> content !is ProfileCardScreen })
+```
+
 `mark(name, attributes)` adds a breadcrumb for state that the tracer cannot see, such as the page of
-a pager. The policy does not apply to marks, so pass only values that are safe to export.
+a pager. The policy does not apply to these marks, so pass only values that are safe to export.
+
+An overlay adds two marks with its label, such as `show BottomSheetOverlay` when the app shows it and
+`close BottomSheetOverlay` when `show()` returns.
 
 ## Follow the route live
 

@@ -28,9 +28,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.VerticalDragHandle
-import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
-import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -48,6 +46,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.toSize
+import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_MEDIUM_LOWER_BOUND
 import com.slack.circuit.backstack.rememberSaveableBackStack
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.foundation.LocalCircuit
@@ -229,7 +228,6 @@ internal object HomeTestConstants {
   const val NAVIGATION_RAIL_TAG = "navigation_rail"
 }
 
-@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
 internal fun HomeNavigationLayout(
   selectedIndex: Int,
@@ -242,7 +240,10 @@ internal fun HomeNavigationLayout(
 ) {
   // A rail on the start edge from the medium width class, which covers tablets and phones in
   // landscape. It sits outside the navigation content, so the panes share the width beside it.
-  val useNavigationRail = calculateWindowSizeClass().widthSizeClass != WindowWidthSizeClass.Compact
+  val useNavigationRail =
+    currentWindowAdaptiveInfoV2()
+      .windowSizeClass
+      .isWidthAtLeastBreakpoint(WIDTH_DP_MEDIUM_LOWER_BOUND)
   val navigationContent: @Composable () -> Unit = {
     StarTheme(useDarkTheme = true) {
       NavigationVisibilityLayout(

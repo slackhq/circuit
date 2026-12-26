@@ -13,21 +13,21 @@ import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.runtime.ui.Ui
 
 /**
- * Records the presenter and UI work of one screen instance as trace sections on the composing
- * thread.
+ * Records the presenter and UI work of [source], such as one screen instance, as trace sections on
+ * the composing thread.
  *
  * Circuit calls the before and after callbacks in pairs on one thread, and one pair ends before the
  * next starts. One [section] field is enough to hold the open section.
  *
- * @param navigationToken The flow of the navigation that led to this screen, if any. The sections
- *   up to the first `Ui.Content` call join the flow. Later recompositions do not.
+ * @param flowToken The flow of the navigation or the show call that led to this content, if any.
+ *   The sections up to the first `Ui.Content` call join the flow. Later recompositions do not.
  */
 internal class TracingEventListener(
   private val tracing: CircuitTracing,
-  private val screen: Screen,
-  private var navigationToken: PropagationToken?,
+  private val source: Any,
+  private var flowToken: PropagationToken?,
 ) : EventListener {
-  private val name by lazy(LazyThreadSafetyMode.NONE) { tracing.nameOf(screen) }
+  private val name by lazy(LazyThreadSafetyMode.NONE) { tracing.nameOf(source) }
   private var section: AutoCloseable? = null
   private var presentCount = 0L
   private var contentCount = 0L
@@ -69,13 +69,13 @@ internal class TracingEventListener(
       tracer.instant(
         category = CircuitTracing.CATEGORY,
         name = "$UNAVAILABLE $name",
-        token = navigationToken,
+        token = flowToken,
       ) {
         addMetadataEntry("presenter", presenter != null)
         addMetadataEntry("ui", ui != null)
       }
     }
-    navigationToken = null
+    flowToken = null
   }
 
   override fun onBeforePresent() {
@@ -90,8 +90,8 @@ internal class TracingEventListener(
   override fun onBeforeContent() {
     contentCount++
     begin(CONTENT, contentCount)
-    // The navigation flow ends at the first content call. Later calls are recompositions.
-    navigationToken = null
+    // The flow ends at the first content call. Later calls are recompositions.
+    flowToken = null
   }
 
   override fun onAfterContent() {
@@ -134,7 +134,7 @@ internal class TracingEventListener(
       tracer.beginSection(
         category = CircuitTracing.CATEGORY,
         name = "$event $name",
-        token = navigationToken,
+        token = flowToken,
       ) {
         if (count > 0L) {
           addMetadataEntry("count", count)

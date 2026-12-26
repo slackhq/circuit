@@ -41,7 +41,7 @@ Pass the traced `NavStack` to both `rememberCircuitNavigator` and `NavigableCirc
 change of the stack then goes through it. This includes interceptors, system back, and answering
 navigators. Navigator wrappers need no changes.
 
-`rememberTracingNavStack()` is experimental. Opt in with `@OptIn(ExperimentalCircuitApi::class)`.
+`rememberTracingNavStack()` and `traced()` are experimental. Opt in with `@OptIn(ExperimentalCircuitApi::class)`.
 
 ### Install a trace driver
 
@@ -135,24 +135,40 @@ GROUP BY nav.id
 ORDER BY nav.ts
 ```
 
-Use the same `CircuitTracing` instance for the `Circuit` and the `NavStack`. Without it, both still
-record their events, but no flow connects them. `addTracing()` and `rememberTracingNavStack()` share
-`CircuitTracing.Default` when you pass no instance.
-
 A destination that is already composed does not join the flow. This can occur with a `NavDecoration`
 that keeps more than one record composed. Content nested inside the destination does not join it
 either.
 
+## Presenters that run other presenters
+
+A presenter can run other presenters and combine their states. A child from `Circuit.presenter()` is
+recorded inside the `present` section of its parent. For a child that the parent receives as a
+dependency, call `traced()`.
+
+```kotlin
+class DashboardPresenter(profilePresenter: ProfilePresenter) : Presenter<DashboardState> {
+  private val profilePresenter = profilePresenter.traced()
+
+  @Composable
+  override fun present(): DashboardState = DashboardState(profile = profilePresenter.present())
+}
+```
+
+The events use the class name of the presenter. To change it, pass a name, such as
+`traced("Profile")`. [`circuitx-route-tracer`](route-tracer.md) records these presenters too.
+
 ## Configuration
 
-Create a `CircuitTracing` to change the screen names or the tracer, and pass it to both functions.
+Create a `CircuitTracing` to change the screen names or the tracer.
 
 ```kotlin
 val tracing = CircuitTracing(screenName = { screen -> screen.analyticsName })
 
 val circuit = Circuit.Builder().addTracing(tracing).build()
-val navStack = rememberTracingNavStack(rememberSaveableNavStack(root = HomeScreen), tracing)
 ```
+
+Inside `CircuitCompositionLocals`, `rememberTracingNavStack()` finds this instance. If you call it
+outside, pass the instance to it. Navigation flows need the same instance in both places.
 
 The default screen name is the class name without its package, such as `HomeScreen` or `Home.Detail`
 for a nested class. Screen fields and state contents are never recorded. Keep custom names short,

@@ -216,6 +216,30 @@ class NavigationFlowTest {
   }
 
   @Test
+  fun rememberTracingNavStackUsesTheInstanceOfTheLocalCircuit() = traceTest { fixture ->
+    val circuit = testCircuit(CircuitTracing(tracer = { fixture.tracer }))
+    lateinit var navigator: Navigator
+
+    runComposeUiTest {
+      setContent {
+        CircuitCompositionLocals(circuit) {
+          val navStack = rememberTracingNavStack(rememberSaveableNavStack(HomeScreen))
+          navigator = rememberCircuitNavigator(navStack, onRootPop = {})
+          NavigableCircuitContent(navigator, navStack)
+        }
+      }
+      waitForIdle()
+      navigator.goTo(DetailScreen(1))
+      waitForIdle()
+
+      val events = fixture.events()
+      val flow = events.sections("Circuit.push DetailScreen").single().flowIds
+      assertThat(flow).isNotEmpty()
+      assertThat(events.sections("Circuit.present DetailScreen").first().flowIds).isEqualTo(flow)
+    }
+  }
+
+  @Test
   fun answeringNavigatorPushIsRecorded() = traceTest { fixture ->
     val tracing = CircuitTracing(tracer = { fixture.tracer })
     val navStack = SaveableNavStack(HomeScreen).traced(tracing)

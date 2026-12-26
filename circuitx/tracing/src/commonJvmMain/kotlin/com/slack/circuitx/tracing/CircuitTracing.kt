@@ -3,15 +3,21 @@
 package com.slack.circuitx.tracing
 
 import androidx.compose.runtime.Stable
+import androidx.tracing.DelicateTracingApi
 import androidx.tracing.PropagationToken
 import androidx.tracing.Tracer
 import com.slack.circuit.foundation.Circuit
+import com.slack.circuit.foundation.CircuitInstrumentation
 import com.slack.circuit.foundation.EventListener
 import com.slack.circuit.foundation.navStackRecord
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.InternalCircuitApi
 import com.slack.circuit.runtime.screen.Screen
+import java.util.Collections
+import java.util.IdentityHashMap
 import java.util.concurrent.atomic.AtomicReference
+import kotlin.coroutines.EmptyCoroutineContext
+import kotlinx.coroutines.withContext
 
 /**
  * Records Circuit screens and navigation as
@@ -19,8 +25,8 @@ import java.util.concurrent.atomic.AtomicReference
  * events.
  *
  * Install it on a [Circuit] with [addTracing] to record presenter and UI work for each screen. Wrap
- * a `NavStack` with [rememberTracingNavStack] to record navigation. Use the same instance for both,
- * so a navigation event links to the first composition of its destination.
+ * a `NavStack` with [rememberTracingNavStack] to record navigation. Wrap a presenter that Circuit
+ * did not create with `Presenter.traced` to record it inside the presenter that runs it.
  *
  * ```kotlin
  * val circuit = Circuit.Builder()
@@ -29,6 +35,8 @@ import java.util.concurrent.atomic.AtomicReference
  *   .addTracing()
  *   .build()
  * ```
+ *
+ * The extensions find the instance through the local [Circuit], so only [addTracing] needs it.
  *
  * No events are recorded until the application installs a trace driver, such as the one in
  * `androidx.tracing:tracing-wire`.
@@ -40,16 +48,17 @@ import java.util.concurrent.atomic.AtomicReference
  *   user data, because it is called for every screen and its result is written to the trace. The
  *   default is the class name without its package, such as `Home.Detail` for a nested class. A
  *   minified build needs keep rules or a custom function to produce readable names.
- * @param nanoTime Returns a monotonic time in nanoseconds. It limits how long after a navigation
- *   the destination can still link to it. Tests can pass a fake clock. The timestamps of events
- *   come from the tracer.
+ * @param nanoTime Returns a monotonic time in nanoseconds. It limits how long after a navigation or
+ *   a show call the content can still link to it. Tests can pass a fake clock. The timestamps of
+ *   events come from the tracer.
  */
 @Stable
+@OptIn(InternalCircuitApi::class)
 public class CircuitTracing(
   private val tracer: () -> Tracer = { Tracer.global },
   private val screenName: (Screen) -> String = DefaultScreenName,
   private val nanoTime: () -> Long = System::nanoTime,
-) : EventListener.Factory {
+) : EventListener.Factory, CircuitInstrumentation {
 
   /**
    * The most recent navigation that changed the current record. One slot is enough, because the
@@ -57,10 +66,20 @@ public class CircuitTracing(
    */
   private val pendingNavigation = AtomicReference<PendingNavigation?>()
 
+  /** The flow of each suspended [traceShow] call, by its source. The shown content joins it. */
+  private val openShows: MutableMap<Any, PropagationToken> =
+    Collections.synchronizedMap(IdentityHashMap())
+
   internal val currentTracer: Tracer
     get() = tracer()
 
-  internal fun nameOf(screen: Screen): String = screenName(screen)
+  /** Returns the event name of [source], which is a screen, a name, or an object named by class. */
+  internal fun nameOf(source: Any): String =
+    when (source) {
+      is Screen -> screenName(source)
+      is String -> source
+      else -> classNameOf(source)
+    }
 
   /** Remembers [token] so the content of the record with [recordKey] can continue its flow. */
   internal fun onNavigated(recordKey: String, token: PropagationToken) {
@@ -70,9 +89,54 @@ public class CircuitTracing(
   override fun create(screen: Screen, context: CircuitContext): EventListener {
     return TracingEventListener(
       tracing = this,
-      screen = screen,
-      navigationToken = claimNavigation(context),
+      source = screen,
+      flowToken = claimNavigation(context) ?: showFlow(context),
     )
+  }
+
+  @InternalCircuitApi
+  override fun createForContent(source: Any, context: CircuitContext): EventListener {
+    val token = openShows[source]
+    context.putTag(token?.let { ShowFlow(it, nanoTime()) })
+    return TracingEventListener(tracing = this, source, flowToken = token)
+  }
+
+  @InternalCircuitApi
+  override fun createForPresenter(source: Any, parent: CircuitContext?): EventListener =
+    TracingEventListener(tracing = this, source, flowToken = null)
+
+  /**
+   * Records [show] as a coroutine section. The section closes when [show] suspends and opens again
+   * when it resumes, and a flow links both parts with the content that is shown in between.
+   *
+   * This does the work of [Tracer.traceCoroutine], which also records each exception. A caller that
+   * leaves the composition cancels [show], and that is not a failure.
+   */
+  @InternalCircuitApi
+  @OptIn(DelicateTracingApi::class)
+  override suspend fun <Result> traceShow(source: Any, show: suspend () -> Result): Result {
+    val tracer = currentTracer
+    if (!tracer.isCategoryEnabled(CATEGORY)) {
+      return show()
+    }
+    val section =
+      tracer.beginCoroutineSection(
+        category = CATEGORY,
+        name = "Circuit.show ${nameOf(source)}",
+        token = null,
+      ) {}
+    val token = section.propagationToken
+    // A later begin can reuse the section object, so keep what closes this one.
+    val closeable = section.closeable
+    openShows[source] = token
+    try {
+      // The element follows the coroutine, and closes and opens the section as it suspends.
+      return withContext(token.contextElementOrNull() ?: EmptyCoroutineContext) { show() }
+    } finally {
+      // Another call can show the same source again. Its token must stay.
+      openShows.remove(source, token)
+      closeable.close()
+    }
   }
 
   /**
@@ -86,7 +150,6 @@ public class CircuitTracing(
    * A claim later than [CLAIM_WINDOW_NANOS] is dropped. That content was created for another
    * reason, and its timing would distort the latency of the navigation.
    */
-  @OptIn(InternalCircuitApi::class)
   private fun claimNavigation(context: CircuitContext): PropagationToken? {
     val pending = pendingNavigation.get() ?: return null
     val record = context.navStackRecord ?: return null
@@ -98,6 +161,16 @@ public class CircuitTracing(
       return null
     }
     return pending.token.takeIf { nanoTime() - pending.startNanos <= CLAIM_WINDOW_NANOS }
+  }
+
+  /**
+   * Returns the flow of the show call when [context] belongs to a screen that is composed directly
+   * in the shown content. A dialog composes its screens after its own content call ends, so this
+   * uses the same time limit as a navigation. A screen that enters later is a separate change.
+   */
+  private fun showFlow(context: CircuitContext): PropagationToken? {
+    val flow = context.parent?.tag<ShowFlow>() ?: return null
+    return flow.token.takeIf { nanoTime() - flow.startNanos <= CLAIM_WINDOW_NANOS }
   }
 
   public companion object {
@@ -124,6 +197,9 @@ public fun Circuit.Builder.addTracing(
   tracing: CircuitTracing = CircuitTracing.Default
 ): Circuit.Builder = addEventListenerFactory(tracing)
 
+/** A [CircuitContext] tag with the flow of the [CircuitTracing.traceShow] call of its content. */
+private class ShowFlow(val token: PropagationToken, val startNanos: Long)
+
 private class PendingNavigation(
   val recordKey: String,
   val token: PropagationToken,
@@ -131,11 +207,14 @@ private class PendingNavigation(
 )
 
 /**
- * How long a destination has to start composing after its navigation. Composition normally starts
- * in the next frame, so this only excludes content that was created for another reason.
+ * How long a destination has to start composing after its navigation, and a screen after the
+ * content that shows it. Composition normally starts in the next frame, so this only excludes
+ * content that was created for another reason.
  */
 internal const val CLAIM_WINDOW_NANOS: Long = 5_000_000_000L
 
-internal val DefaultScreenName: (Screen) -> String = { screen ->
-  screen.javaClass.name.substringAfterLast('.').replace('$', '.')
-}
+internal val DefaultScreenName: (Screen) -> String = ::classNameOf
+
+/** Returns the class name of [source] without its package, such as `Home.Detail`. */
+internal fun classNameOf(source: Any): String =
+  source.javaClass.name.substringAfterLast('.').replace('$', '.')

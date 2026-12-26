@@ -115,6 +115,8 @@ public class RouteRecord(
 /**
  * A `CircuitContent` that is not the content of a record. It is nested in a screen, or it stands
  * alone. [available] is false when Circuit found no presenter or no UI for the screen.
+ *
+ * Overlays, SubCircuits, and presenters that the presenter of a screen runs have this node too.
  */
 @ExperimentalCircuitApi
 public class RouteContent(
@@ -193,7 +195,10 @@ public sealed interface RouteEvent {
     public val contentId: String,
   ) : RouteEvent
 
-  /** A breadcrumb from [RouteTracer.mark]. It changes no node. */
+  /**
+   * A breadcrumb from [RouteTracer.mark], or from an overlay. An overlay adds `show` and its label
+   * when the app shows it, and `close` and its label when the call returns. It changes no node.
+   */
   @ExperimentalCircuitApi
   public class Mark(
     override val sequence: Long,

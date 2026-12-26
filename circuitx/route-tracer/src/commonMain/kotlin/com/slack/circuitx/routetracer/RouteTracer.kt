@@ -3,6 +3,7 @@
 package com.slack.circuitx.routetracer
 
 import com.slack.circuit.foundation.Circuit
+import com.slack.circuit.foundation.CircuitInstrumentation
 import com.slack.circuit.foundation.EventListener
 import com.slack.circuit.foundation.NavStackHost
 import com.slack.circuit.foundation.NavStackObserver
@@ -112,7 +113,8 @@ public fun Circuit.Builder.addRouteTracer(tracer: RouteTracer): Circuit.Builder 
  * [NavStackObserver], because the lifetime of content does not show what a stack holds.
  */
 @OptIn(InternalCircuitApi::class, ExperimentalCircuitApi::class)
-internal class RouteCapture(private val recorder: RouteRecorder) : NavStackObserver {
+internal class RouteCapture(private val recorder: RouteRecorder) :
+  NavStackObserver, CircuitInstrumentation {
 
   override fun onNavStackChanged(
     host: NavStackHost,
@@ -144,6 +146,26 @@ internal class RouteCapture(private val recorder: RouteRecorder) : NavStackObser
       } else {
         recorder.stageContent(screen, parent?.nearestToken())
       }
+    return listen(token, context)
+  }
+
+  override fun createForContent(source: Any, context: CircuitContext): EventListener =
+    listen(recorder.stageContent(source, context.parent?.nearestToken()), context)
+
+  override fun createForPresenter(source: Any, parent: CircuitContext?): EventListener =
+    TokenListener(recorder, recorder.stageContent(source, parent?.nearestToken()))
+
+  override suspend fun <Result> traceShow(source: Any, show: suspend () -> Result): Result {
+    recorder.markContent("show", source)
+    try {
+      return show()
+    } finally {
+      recorder.markContent("close", source)
+    }
+  }
+
+  /** Returns the listener for [token], and lets content nested in [context] find it. */
+  private fun listen(token: ContentToken, context: CircuitContext): EventListener {
     val tokens = context.tag<RouteTokens>() ?: RouteTokens().also { context.putTag(it) }
     tokens.byRecorder[recorder] = token
     return TokenListener(recorder, token)

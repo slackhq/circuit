@@ -15,8 +15,10 @@ import com.google.common.truth.Truth.assertThat
 import com.slack.circuit.foundation.Circuit
 import com.slack.circuit.foundation.CircuitCompositionLocals
 import com.slack.circuit.foundation.CircuitContent
+import com.slack.circuit.foundation.InstrumentedContent
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.CircuitUiState
+import com.slack.circuit.runtime.InternalCircuitApi
 import kotlin.test.Test
 
 class CircuitTracingTest {
@@ -109,6 +111,32 @@ class CircuitTracingTest {
           "Circuit.content HomeScreen",
           "Circuit.content HomeScreen > Circuit.createUi ChildScreen",
           "Circuit.content HomeScreen > Circuit.content ChildScreen",
+        )
+        .inOrder()
+    }
+  }
+
+  @OptIn(InternalCircuitApi::class)
+  @Test
+  fun contentWithoutAScreenIsNamedByItsClass() = traceTest { fixture ->
+    val circuit = testCircuit(CircuitTracing(tracer = { fixture.tracer }))
+
+    runComposeUiTest {
+      setContent {
+        CircuitCompositionLocals(circuit) {
+          InstrumentedContent(Settings()) { listener ->
+            listener.onBeforeContent()
+            CircuitContent(ChildScreen)
+            listener.onAfterContent()
+          }
+        }
+      }
+      waitForIdle()
+
+      assertThat(fixture.events().paths())
+        .containsAtLeast(
+          "Circuit.content Settings",
+          "Circuit.content Settings > Circuit.content ChildScreen",
         )
         .inOrder()
     }

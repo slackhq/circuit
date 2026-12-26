@@ -57,10 +57,20 @@ class EventListenerTest {
     assertThat(listener.events.awaitItem()).isEqualTo(Event.OnAfterCreatePresenter)
     assertThat(listener.events.awaitItem()).isEqualTo(Event.OnBeforeCreateUi)
     assertThat(listener.events.awaitItem()).isEqualTo(Event.OnAfterCreateUi)
+    // The before and after callbacks run during composition, ahead of the effects below.
+    assertThat(listener.events.awaitItem()).isEqualTo(Event.OnBeforePresent)
+    assertThat(listener.events.awaitItem()).isEqualTo(Event.OnAfterPresent)
+    assertThat(listener.events.awaitItem()).isEqualTo(Event.OnBeforeContent)
+    assertThat(listener.events.awaitItem()).isEqualTo(Event.OnAfterContent)
     assertThat(listener.events.awaitItem()).isEqualTo(Event.OnStartPresent)
     assertThat(listener.events.awaitItem()).isEqualTo(Event.OnStartContent)
     assertThat(listener.events.awaitItem()).isEqualTo(Event.OnState(StringState("State")))
     state.value = "State2"
+    // A recomposition repeats the before and after callbacks.
+    assertThat(listener.events.awaitItem()).isEqualTo(Event.OnBeforePresent)
+    assertThat(listener.events.awaitItem()).isEqualTo(Event.OnAfterPresent)
+    assertThat(listener.events.awaitItem()).isEqualTo(Event.OnBeforeContent)
+    assertThat(listener.events.awaitItem()).isEqualTo(Event.OnAfterContent)
     assertThat(listener.events.awaitItem()).isEqualTo(Event.OnState(StringState("State2")))
 
     backgroundScope.cancel()
@@ -139,6 +149,26 @@ private class RecordingEventListener(private val onDispose: () -> Unit) : EventL
     error("onUnavailableContent: $screen, $presenter, $ui")
   }
 
+  override fun onBeforePresent() {
+    log("onBeforePresent")
+    events.add(Event.OnBeforePresent)
+  }
+
+  override fun onAfterPresent() {
+    log("onAfterPresent")
+    events.add(Event.OnAfterPresent)
+  }
+
+  override fun onBeforeContent() {
+    log("onBeforeContent")
+    events.add(Event.OnBeforeContent)
+  }
+
+  override fun onAfterContent() {
+    log("onAfterContent")
+    events.add(Event.OnAfterContent)
+  }
+
   override fun onStartPresent() {
     log("onStartPresent")
     events.add(Event.OnStartPresent)
@@ -198,6 +228,14 @@ private sealed interface Event {
   data object OnAfterCreatePresenter : Event
 
   data object OnBeforeCreateUi : Event
+
+  data object OnBeforePresent : Event
+
+  data object OnAfterPresent : Event
+
+  data object OnBeforeContent : Event
+
+  data object OnAfterContent : Event
 
   data object OnAfterCreateUi : Event
 

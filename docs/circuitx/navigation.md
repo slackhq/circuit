@@ -31,8 +31,8 @@ The interception system works through the following process:
     - Skip the event (pass it to the next interceptor)
     - Consume the event (preventing further processing)
     - Rewrite the event (changing the destination)
-3. If no interceptor consumes the event, it is passed to the underlying `Navigator`
-4. Navigation event listeners are then notified of the navigation change
+3. If no interceptor consumes or rewrites the event, the matching navigation event listener callback is invoked immediately before the event is passed to the underlying `Navigator`
+4. If navigation changes the stack, `onBackStackChanged` and `onNavStackChanged` are invoked later with the updated state
 
 ### InterceptingNavigator
 
@@ -118,13 +118,9 @@ interface NavigationEventListener {
 
 **Event Timing**
 
-The event listeners are only notified if the navigation event was handled by the base navigator and
-was not intercepted by a `NavigationInterceptor`.
+Operation-specific event listeners are notified only when no interceptor consumes or rewrites that operation. `goTo`, `pop`, `forward`, `backward`, and `resetRoot` are invoked immediately before the matching call is delegated to the underlying `Navigator`, with the navigation context from before the operation. These callbacks report that delegation is about to occur, not that it succeeded or changed navigation state. If an interceptor rewrites an operation, processing restarts and listeners are notified only for the rewritten operation if it reaches the underlying `Navigator`.
 
-- `onBackStackChanged`: Called both for the initial state and after any operation that modifies the
-  back stack
-- `goTo`, `pop`, and `resetRoot`: Called after successful navigation operations that weren't
-  intercepted
+`onBackStackChanged` and `onNavStackChanged` observe state instead. They are called for the initial state and later after an operation changes the navigation stack, with the updated state and navigation context.
 
 The failure notifier is called when a `NavigationInterceptor` returns a `Failure` result.
 This can be useful for logging, analytics, and debugging navigation issues.

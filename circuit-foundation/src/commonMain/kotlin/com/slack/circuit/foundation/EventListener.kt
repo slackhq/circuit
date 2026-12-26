@@ -60,6 +60,36 @@ public interface EventListener {
    */
   public fun onState(state: CircuitUiState) {}
 
+  /**
+   * Called during composition immediately before each [Presenter.present] call, including
+   * recompositions. [onAfterPresent] follows when the call returns.
+   *
+   * This runs on the composing thread each time the content recomposes. Keep it fast, and do not
+   * read snapshot state in it. A paused presenter that replays its last state still gets this call.
+   */
+  public fun onBeforePresent() {}
+
+  /**
+   * Called during composition immediately after each [Presenter.present] call returns. This is not
+   * called if the presenter throws.
+   */
+  public fun onAfterPresent() {}
+
+  /**
+   * Called during composition immediately before each [Ui.Content] call, including recompositions.
+   * [onAfterContent] follows when the call returns.
+   *
+   * This runs on the composing thread each time the content recomposes, including when the UI
+   * skips. Keep it fast, and do not read snapshot state in it.
+   */
+  public fun onBeforeContent() {}
+
+  /**
+   * Called during composition immediately after each [Ui.Content] call returns. This is not called
+   * if the UI throws.
+   */
+  public fun onAfterContent() {}
+
   /** Called once before the initial [Presenter.present] call. */
   public fun onStartPresent() {}
 

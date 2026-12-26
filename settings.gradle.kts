@@ -231,6 +231,7 @@ include(
   ":circuitx:gesture-navigation",
   ":circuitx:navigation",
   ":circuitx:overlays",
+  ":circuitx:route-tracer",
   ":circuitx:subcircuit",
   ":circuitx:subcircuit-codegen",
   ":circuitx:subcircuit-codegen-annotations",

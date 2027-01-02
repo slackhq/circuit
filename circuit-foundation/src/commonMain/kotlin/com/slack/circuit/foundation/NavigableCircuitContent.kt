@@ -577,6 +577,7 @@ private fun <R : Record> RecordContent(record: R, contentProviderState: ContentP
             }
           }
         CompositionLocalProvider(
+          LocalNavStackRecord provides record,
           LocalRecordLifecycle provides lifecycle,
           LocalRecordLifecycleState provides RecordLifecycleState.Set,
         ) {

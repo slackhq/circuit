@@ -26,6 +26,7 @@ public final class com/slack/circuit/foundation/Circuit$Builder {
 	public static final field $stable I
 	public fun <init> ()V
 	public final fun addBackStackRecordLocalProviders (Ljava/lang/Iterable;)Lcom/slack/circuit/foundation/Circuit$Builder;
+	public final fun addEventListenerFactory (Lcom/slack/circuit/foundation/EventListener$Factory;)Lcom/slack/circuit/foundation/Circuit$Builder;
 	public final fun addNavStackRecordLocalProvider (Lcom/slack/circuit/foundation/navstack/NavStackRecordLocalProvider;)Lcom/slack/circuit/foundation/Circuit$Builder;
 	public final fun addNavStackRecordLocalProvider ([Lcom/slack/circuit/foundation/navstack/NavStackRecordLocalProvider;)Lcom/slack/circuit/foundation/Circuit$Builder;
 	public final fun addPresenterFactories (Ljava/lang/Iterable;)Lcom/slack/circuit/foundation/Circuit$Builder;
@@ -97,10 +98,14 @@ public abstract interface annotation class com/slack/circuit/foundation/Delicate
 public abstract interface class com/slack/circuit/foundation/EventListener {
 	public static final field Companion Lcom/slack/circuit/foundation/EventListener$Companion;
 	public fun dispose ()V
+	public fun onAfterContent ()V
 	public fun onAfterCreatePresenter (Lcom/slack/circuit/runtime/screen/Screen;Lcom/slack/circuit/runtime/Navigator;Lcom/slack/circuit/runtime/presenter/Presenter;Lcom/slack/circuit/runtime/CircuitContext;)V
 	public fun onAfterCreateUi (Lcom/slack/circuit/runtime/screen/Screen;Lcom/slack/circuit/runtime/ui/Ui;Lcom/slack/circuit/runtime/CircuitContext;)V
+	public fun onAfterPresent ()V
+	public fun onBeforeContent ()V
 	public fun onBeforeCreatePresenter (Lcom/slack/circuit/runtime/screen/Screen;Lcom/slack/circuit/runtime/Navigator;Lcom/slack/circuit/runtime/CircuitContext;)V
 	public fun onBeforeCreateUi (Lcom/slack/circuit/runtime/screen/Screen;Lcom/slack/circuit/runtime/CircuitContext;)V
+	public fun onBeforePresent ()V
 	public fun onDisposeContent ()V
 	public fun onDisposePresent ()V
 	public fun onStartContent ()V

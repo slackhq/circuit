@@ -92,10 +92,14 @@ public fun CircuitContent(
   key: Any? = screen,
 ) {
   val parent = LocalCircuitContext.current
+  val record = LocalNavStackRecord.current
   @OptIn(InternalCircuitApi::class)
   val context =
-    remember(screen, navigator, circuit, parent) {
-      CircuitContext(parent).also { it.circuit = circuit }
+    remember(screen, navigator, circuit, parent, record) {
+      CircuitContext(parent).also {
+        it.circuit = circuit
+        it.putTag(record?.let(::NavStackRecordTag))
+      }
     }
   CompositionLocalProvider(LocalCircuitContext provides context) {
     CircuitContent(screen, modifier, navigator, circuit, unavailableContent, context, key)
@@ -150,19 +154,25 @@ public fun <UiState : CircuitUiState> CircuitContent(
         eventListener.onStartContent()
         onDispose(eventListener::onDisposeContent)
       }
+      eventListener.onBeforeContent()
       ui.Content(modifier)
+      eventListener.onAfterContent()
     } else {
       DisposableEffect(screen) {
         eventListener.onStartPresent()
         onDispose(eventListener::onDisposePresent)
       }
 
+      // The before and after callbacks run in this function's body, so they bracket the presenter
+      // and the UI on the composing thread each time this content recomposes.
+      eventListener.onBeforePresent()
       val state =
         when {
           presentWithLifecycle && presenter !is NonPausablePresenter<UiState> ->
             presenter.presentWithLifecycle()
           else -> presenter.present()
         }
+      eventListener.onAfterPresent()
 
       // TODO not sure why stateFlow + LaunchedEffect + distinctUntilChanged doesn't work here
       SideEffect { eventListener.onState(state) }
@@ -170,7 +180,9 @@ public fun <UiState : CircuitUiState> CircuitContent(
         eventListener.onStartContent()
         onDispose(eventListener::onDisposeContent)
       }
+      eventListener.onBeforeContent()
       ui.Content(state, modifier)
+      eventListener.onAfterContent()
     }
   }
 

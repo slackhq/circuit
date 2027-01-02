@@ -1,4 +1,4 @@
-public final class com/slack/circuitx/tracing/CircuitTracing : com/slack/circuit/foundation/EventListener$Factory {
+public final class com/slack/circuitx/tracing/CircuitTracing : com/slack/circuit/foundation/CircuitInstrumentation, com/slack/circuit/foundation/EventListener$Factory {
 	public static final field $stable I
 	public static final field CATEGORY Ljava/lang/String;
 	public static final field Companion Lcom/slack/circuitx/tracing/CircuitTracing$Companion;

@@ -6,8 +6,8 @@ import com.slack.circuit.runtime.ExperimentalCircuitApi
 import com.slack.circuit.runtime.screen.Screen
 
 /**
- * Decides what a [RouteTracer] records for a screen. The tracer keeps the label only, so a field of
- * a screen leaves the app only if the policy copies it into the label.
+ * Decides what a [RouteTracer] records for a screen and for other content. The tracer keeps the
+ * label only, so a field leaves the app only if the policy copies it into the label.
  *
  * The tracer calls the policy before it publishes anything. A policy that throws produces
  * [ScreenLabel.Hidden].
@@ -16,6 +16,14 @@ import com.slack.circuit.runtime.screen.Screen
 public fun interface RouteScreenPolicy {
   /** Returns the label to record for [screen]. Return [ScreenLabel.Hidden] to hide the screen. */
   public fun label(screen: Screen): ScreenLabel
+
+  /**
+   * Returns the label to record for [content] that has no [Screen], such as an overlay, the screen
+   * of a SubCircuit, or a traced presenter. A string is the name that the app gave to a presenter.
+   * The default records that name, or the simple class name, and reads no field.
+   */
+  public fun contentLabel(content: Any): ScreenLabel =
+    ScreenLabel(content as? String ?: content::class.simpleName ?: "Content")
 
   @ExperimentalCircuitApi
   public companion object {

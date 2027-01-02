@@ -153,6 +153,12 @@ internal class RouteRecorder(
     emit(RouteEvent.Mark(nextSequence, elapsedMillis(), name, attributes.toMap()))
   }
 
+  /** Adds a breadcrumb for [action] on content, with the label that the policy gives [source]. */
+  fun markContent(action: String, source: Any) = mutate {
+    val label = labelOf(source)
+    emit(RouteEvent.Mark(nextSequence, elapsedMillis(), "$action ${label.name}", label.attributes))
+  }
+
   /** Reports the complete state of the stack of [host]. [records] are in root-first order. */
   fun stackChanged(
     host: Any,
@@ -206,11 +212,14 @@ internal class RouteRecorder(
       }
     }
 
-  /** Stages content that is nested under [parent], or that stands alone for a null [parent]. */
-  fun stageContent(screen: Screen, parent: ContentToken?): ContentToken =
+  /**
+   * Stages content that is nested under [parent], or that stands alone for a null [parent].
+   * [source] is the screen of the content, or another object that the content belongs to.
+   */
+  fun stageContent(source: Any, parent: ContentToken?): ContentToken =
     synchronized(lock) {
       val nodeId = "c${++contentCount}"
-      ContentToken(nodeId, labelOf(screen), stackHost = null, parent, nextOrder++).also {
+      ContentToken(nodeId, labelOf(source), stackHost = null, parent, nextOrder++).also {
         staged += it
       }
     }
@@ -416,9 +425,9 @@ internal class RouteRecorder(
   private fun stagedLabel(recordId: String): ScreenLabel? =
     staged.firstOrNull { it.nodeId == recordId }?.label
 
-  private fun labelOf(screen: Screen): ScreenLabel =
+  private fun labelOf(source: Any): ScreenLabel =
     try {
-      val label = policy.label(screen)
+      val label = if (source is Screen) policy.label(source) else policy.contentLabel(source)
       if (label === ScreenLabel.Hidden) {
         label
       } else {

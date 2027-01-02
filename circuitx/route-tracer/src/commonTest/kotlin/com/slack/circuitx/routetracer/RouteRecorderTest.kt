@@ -5,6 +5,7 @@
 package com.slack.circuitx.routetracer
 
 import com.slack.circuit.runtime.ExperimentalCircuitApi
+import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuitx.routetracer.RouteTransition.Kind
 import kotlin.random.Random
 import kotlin.test.Test
@@ -605,6 +606,31 @@ class RouteRecorderTest {
     assertEquals("Home > (hidden)", recorder.current.value.toPathString())
     val secret = (recorder.current.value.roots.single() as RouteStack).records[1]
     assertSame(ScreenLabel.Hidden, secret.screen)
+  }
+
+  @Test
+  fun contentWithoutAScreenIsLabeledByClassUnlessThePolicySaysOtherwise() {
+    class Sheet(val message: String)
+
+    val byClass = testRecorder()
+    byClass.enter(byClass.stageContent(Sheet("secret"), parent = null))
+    assertEquals("content Sheet\n", byClass.current.value.shape())
+    byClass.enter(byClass.stageContent("Given name", parent = null))
+    assertEquals("content Sheet\ncontent Given name\n", byClass.current.value.shape())
+
+    val hidden =
+      testRecorder(
+        policy =
+          object : RouteScreenPolicy {
+            override fun label(screen: Screen): ScreenLabel = ScreenLabel("unused")
+
+            override fun contentLabel(content: Any): ScreenLabel = ScreenLabel.Hidden
+          }
+      )
+    hidden.enter(hidden.stageContent(Sheet("secret"), parent = null))
+    assertSame(ScreenLabel.Hidden, (hidden.current.value.roots.single() as RouteContent).screen)
+    hidden.markContent("show", Sheet("secret"))
+    assertEquals("show (hidden)", (hidden.snapshot().events.last() as RouteEvent.Mark).name)
   }
 
   @Test

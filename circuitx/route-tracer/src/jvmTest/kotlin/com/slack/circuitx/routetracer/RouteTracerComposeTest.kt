@@ -24,6 +24,7 @@ import com.slack.circuit.foundation.NavigableCircuitContent
 import com.slack.circuit.foundation.Navigator
 import com.slack.circuit.foundation.NavigatorDefaults
 import com.slack.circuit.foundation.navstack.SaveableNavStack
+import com.slack.circuit.foundation.traced
 import com.slack.circuit.runtime.CircuitUiState
 import com.slack.circuit.runtime.ExperimentalCircuitApi
 import com.slack.circuit.runtime.Navigator
@@ -35,6 +36,7 @@ import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuitx.routetracer.RouteTransition.Kind
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 /** Runs the tracer against real `NavigableCircuitContent` and `CircuitContent`. */
@@ -383,6 +385,68 @@ class RouteTracerComposeTest {
     current = builder().build()
     waitForIdle()
     assertEquals(before, shape().lines().sorted())
+  }
+
+  @Test
+  fun contentWithAGivenPresenterAndUiIsPartOfTheHierarchy() = runComposeUiTest {
+    setContent {
+      CircuitCompositionLocals(circuit) {
+        CircuitContent(
+          Home,
+          presenterOf { State },
+          com.slack.circuit.runtime.ui.ui<State> { _, _ -> CircuitContent(Pane) },
+        )
+      }
+    }
+    waitForIdle()
+
+    assertEquals("content Home\n  content Pane\n", shape())
+  }
+
+  @Test
+  fun presentersThatAPresenterRunsAreNestedInItsScreen() = runComposeUiTest {
+    var shown by mutableStateOf(true)
+    val parent = presenterOf {
+      val byCircuit = remember { circuit.presenter(Pane, Navigator.NoOp)!! }
+      val injected = remember { presenterOf { State }.traced("Injected") }
+      if (shown) {
+        byCircuit.present()
+        injected.present()
+      }
+      State
+    }
+    setContent {
+      CircuitCompositionLocals(circuit) {
+        CircuitContent(Home, parent, com.slack.circuit.runtime.ui.ui<State> { _, _ -> })
+      }
+    }
+    waitForIdle()
+    assertEquals("content Home\n  content Pane\n  content Injected\n", shape())
+
+    shown = false
+    waitForIdle()
+    assertEquals("content Home\n", shape())
+  }
+
+  @Test
+  fun aPresenterThatThrowsInsideAnotherIsTheLastAbandoned() {
+    val broken = presenterOf<State> { error("present failed") }.traced("Broken child")
+    assertFailsWith<IllegalStateException> {
+      runComposeUiTest {
+        setContent {
+          CircuitCompositionLocals(circuit) {
+            CircuitContent(
+              Home,
+              presenterOf { broken.present() },
+              com.slack.circuit.runtime.ui.ui<State> { _, _ -> },
+            )
+          }
+        }
+      }
+    }
+    val trace = tracer.snapshot()
+    val unfinished = trace.opening.map { it.name } + trace.abandoned.map { it.screen.name }
+    assertEquals(listOf("Home", "Broken child"), unfinished)
   }
 
   @Test

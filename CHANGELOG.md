@@ -8,6 +8,7 @@ Unreleased
 
 - **circuitx-tracing:** New artifact for Android and desktop JVM that records Circuit screens and navigation as Perfetto trace events through AndroidX Tracing 2. `Circuit.Builder.addTracing()` records presenter and UI creation, each `present()` and `Content()` call, and state milestones for every screen. The experimental `rememberTracingNavStack()` records navigation and links each navigation to the first composition of its destination. See the [docs](https://slackhq.github.io/circuit/circuitx/tracing/).
 - **circuitx-route-tracer:** New experimental artifact that follows the route of an app at run time. `Circuit.Builder.addRouteTracer()` records the state of each `NavigableCircuitContent`, the screens nested in each record, and a bounded history of changes. `RouteTracer.snapshot()` exports them for a crash report, and `RouteTracer.current` publishes the live tree as a `StateFlow`. A `RouteScreenPolicy` controls what is recorded for each screen. See the [docs](https://slackhq.github.io/circuit/circuitx/route-tracer/).
+- **circuit-foundation:** Add experimental `Presenter.traced()`. It reports a presenter that another presenter runs to `circuitx-tracing` and `circuitx-route-tracer`. Presenters from `Circuit.presenter()` are reported without it.
 - **circuit-foundation:** Add `Circuit.Builder.addEventListenerFactory()`. It adds an event listener factory and keeps the ones that are already set, so several listeners can observe the same `Circuit`. `eventListenerFactory()` still replaces them all.
 - **circuit-foundation:** Add `EventListener.onBeforePresent()`, `onAfterPresent()`, `onBeforeContent()`, and `onAfterContent()`. Circuit calls them during composition around each `Presenter.present()` and `Ui.Content()` call.
 
@@ -21,6 +22,7 @@ Unreleased
 
 ### Changed
 
+- **circuit-foundation:** `CircuitContent(screen, presenter, ui)` now reports to the event listener factories of the local `Circuit` when you pass no `eventListener`. It also provides a `CircuitContext`, which becomes the parent of nested content. Pass `EventListener.NONE` to keep the old behavior.
 - Update to Kotlin `2.5.0`.
 
 ### Fixed

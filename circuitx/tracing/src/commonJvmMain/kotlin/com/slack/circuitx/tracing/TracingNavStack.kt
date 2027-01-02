@@ -5,13 +5,18 @@ package com.slack.circuitx.tracing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.tracing.ExperimentalContextPropagation
+import com.slack.circuit.foundation.LocalCircuit
+import com.slack.circuit.foundation.eventListenerFactories
 import com.slack.circuit.runtime.ExperimentalCircuitApi
+import com.slack.circuit.runtime.InternalCircuitApi
 import com.slack.circuit.runtime.navigation.NavStack
 import com.slack.circuit.runtime.navigation.NavStack.Record
 import com.slack.circuit.runtime.screen.Screen
 
 /**
- * Remembers a [NavStack] that records the navigation of [navStack] through [tracing].
+ * Remembers a [NavStack] that records the navigation of [navStack] through [tracing], which is the
+ * instance that [addTracing] installed on the local `Circuit`. Pass it if you call this outside
+ * `CircuitCompositionLocals`, where the default is [CircuitTracing.Default].
  *
  * Pass the result to both `rememberCircuitNavigator` and `NavigableCircuitContent`:
  * ```kotlin
@@ -26,8 +31,15 @@ import com.slack.circuit.runtime.screen.Screen
 @Composable
 public fun <R : Record> rememberTracingNavStack(
   navStack: NavStack<R>,
-  tracing: CircuitTracing = CircuitTracing.Default,
+  tracing: CircuitTracing = localCircuitTracing(),
 ): NavStack<R> = remember(navStack, tracing) { navStack.traced(tracing) }
+
+@OptIn(InternalCircuitApi::class)
+@Composable
+private fun localCircuitTracing(): CircuitTracing {
+  val installed = LocalCircuit.current?.eventListenerFactories.orEmpty()
+  return installed.firstNotNullOfOrNull { it as? CircuitTracing } ?: CircuitTracing.Default
+}
 
 /**
  * Returns a [NavStack] that records the navigation of this stack through [tracing].

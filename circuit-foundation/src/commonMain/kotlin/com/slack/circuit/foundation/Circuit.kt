@@ -95,6 +95,10 @@ public class Circuit private constructor(builder: Builder) {
 
   internal val eventListenerFactory: EventListener.Factory? = builder.eventListenerFactory
 
+  /** The [eventListenerFactory], if it or one of its parts is a [CircuitInstrumentation]. */
+  @OptIn(InternalCircuitApi::class)
+  internal val instrumentation: CircuitInstrumentation? = eventListenerFactory?.asInstrumentation()
+
   /**
    * If enabled, presenters will be "paused" when inactive on the back stack and cache their last
    * emitted state.
@@ -135,13 +139,25 @@ public class Circuit private constructor(builder: Builder) {
   internal val circuitSaverTransform: ((CircuitSaver) -> CircuitSaver)? =
     builder.circuitSaverTransform
 
-  @OptIn(InternalCircuitApi::class)
+  /**
+   * Returns a presenter for [screen], or null if no factory has one.
+   *
+   * If a tracer such as `circuitx-tracing` is installed, the result wraps the presenter and reports
+   * its [Presenter.present] calls. A presenter that runs the presenters of other screens then needs
+   * no code of its own to trace them.
+   */
+  @OptIn(ExperimentalCircuitApi::class, InternalCircuitApi::class)
   public fun presenter(
     screen: Screen,
     navigator: Navigator,
     context: CircuitContext = CircuitContext(null).also { it.circuit = this },
   ): Presenter<*>? {
-    return nextPresenter(null, screen, navigator, context)
+    val presenter = nextPresenter(null, screen, navigator, context)
+    return if (instrumentation == null) {
+      presenter
+    } else {
+      presenter?.traced(screen)
+    }
   }
 
   public fun nextPresenter(

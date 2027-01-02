@@ -28,11 +28,22 @@ internal fun EventListener.Factory.plus(added: EventListener.Factory): EventList
   }
 }
 
-private fun EventListener.Factory.flatten(): List<EventListener.Factory> {
+internal fun EventListener.Factory.flatten(): List<EventListener.Factory> {
   return if (this is CompositeEventListenerFactory) {
     factories
   } else {
     listOf(this)
+  }
+}
+
+/** Returns this factory if it follows the work that a [CircuitInstrumentation] follows. */
+@OptIn(InternalCircuitApi::class)
+internal fun EventListener.Factory.asInstrumentation(): CircuitInstrumentation? {
+  // A composite always has the type, so check its parts.
+  return if (flatten().any { it is CircuitInstrumentation }) {
+    this as CircuitInstrumentation
+  } else {
+    null
   }
 }
 
@@ -43,10 +54,13 @@ private fun EventListener.Factory.flatten(): List<EventListener.Factory> {
  */
 @OptIn(InternalCircuitApi::class)
 internal class CompositeEventListenerFactory(val factories: List<EventListener.Factory>) :
-  EventListener.Factory, NavStackObserver {
+  EventListener.Factory, NavStackObserver, CircuitInstrumentation {
 
   /** The factories that also observe navigation state, in the order they were added. */
   private val observers = factories.filterIsInstance<NavStackObserver>()
+
+  /** The factories that also follow work outside [CircuitContent], in the order they were added. */
+  private val instrumentations = factories.filterIsInstance<CircuitInstrumentation>()
 
   override fun onNavStackChanged(
     host: NavStackHost,
@@ -64,10 +78,32 @@ internal class CompositeEventListenerFactory(val factories: List<EventListener.F
     }
   }
 
-  override fun create(screen: Screen, context: CircuitContext): EventListener {
-    // A factory returns NONE to opt out of a screen, so those listeners need no calls.
-    val listeners =
-      factories.map { it.create(screen, context) }.filter { it !== EventListener.NONE }
+  override fun create(screen: Screen, context: CircuitContext): EventListener = factories.combine {
+    it.create(screen, context)
+  }
+
+  override fun createForContent(source: Any, context: CircuitContext): EventListener =
+    instrumentations.combine {
+      it.createForContent(source, context)
+    }
+
+  override fun createForPresenter(source: Any, parent: CircuitContext?): EventListener =
+    instrumentations.combine {
+      it.createForPresenter(source, parent)
+    }
+
+  override suspend fun <Result> traceShow(source: Any, show: suspend () -> Result): Result {
+    // The first factory brackets the others, as the first listener does.
+    val traced =
+      instrumentations.foldRight(show) { instrumentation, next ->
+        { instrumentation.traceShow(source, next) }
+      }
+    return traced()
+  }
+
+  private inline fun <T> List<T>.combine(create: (T) -> EventListener): EventListener {
+    // A factory returns NONE to opt out, so those listeners need no calls.
+    val listeners = map(create).filter { it !== EventListener.NONE }
     return when (listeners.size) {
       0 -> EventListener.NONE
       1 -> listeners[0]

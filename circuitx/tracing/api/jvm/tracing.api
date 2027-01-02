@@ -1,0 +1,20 @@
+public final class com/slack/circuitx/tracing/CircuitTracing : com/slack/circuit/foundation/EventListener$Factory {
+	public static final field $stable I
+	public static final field CATEGORY Ljava/lang/String;
+	public static final field Companion Lcom/slack/circuitx/tracing/CircuitTracing$Companion;
+	public static final field NAVIGATION_CATEGORY Ljava/lang/String;
+	public fun <init> ()V
+	public fun <init> (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun create (Lcom/slack/circuit/runtime/screen/Screen;Lcom/slack/circuit/runtime/CircuitContext;)Lcom/slack/circuit/foundation/EventListener;
+}
+
+public final class com/slack/circuitx/tracing/CircuitTracing$Companion {
+	public final fun getDefault ()Lcom/slack/circuitx/tracing/CircuitTracing;
+}
+
+public final class com/slack/circuitx/tracing/CircuitTracingKt {
+	public static final fun addTracing (Lcom/slack/circuit/foundation/Circuit$Builder;Lcom/slack/circuitx/tracing/CircuitTracing;)Lcom/slack/circuit/foundation/Circuit$Builder;
+	public static synthetic fun addTracing$default (Lcom/slack/circuit/foundation/Circuit$Builder;Lcom/slack/circuitx/tracing/CircuitTracing;ILjava/lang/Object;)Lcom/slack/circuit/foundation/Circuit$Builder;
+}
+

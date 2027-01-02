@@ -50,6 +50,8 @@ kotlin {
         implementation(libs.kotlin.test)
         implementation(libs.truth)
         implementation(projects.circuitx.navigation)
+        implementation(projects.circuitx.overlays)
+        implementation(projects.circuitx.tracingOverlays)
         implementation(projects.internalTestUtils)
       }
     }

@@ -32,7 +32,7 @@ abstract interface com.slack.circuit.subcircuit/SubCircuitOuterEvent // com.slac
 
 abstract interface com.slack.circuit.subcircuit/SubCircuitUiEvent // com.slack.circuit.subcircuit/SubCircuitUiEvent|null[0]
 
-abstract interface com.slack.circuit.subcircuit/SubCircuitUiState // com.slack.circuit.subcircuit/SubCircuitUiState|null[0]
+abstract interface com.slack.circuit.subcircuit/SubCircuitUiState : com.slack.circuit.runtime/CircuitUiState // com.slack.circuit.subcircuit/SubCircuitUiState|null[0]
 
 final class com.slack.circuit.subcircuit/SubCircuit { // com.slack.circuit.subcircuit/SubCircuit|null[0]
     final fun presenter(com.slack.circuit.subcircuit/SubScreen<*>): com.slack.circuit.subcircuit/SubPresenter<*, *>? // com.slack.circuit.subcircuit/SubCircuit.presenter|presenter(com.slack.circuit.subcircuit.SubScreen<*>){}[0]

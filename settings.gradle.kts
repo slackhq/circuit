@@ -237,6 +237,7 @@ include(
   ":circuitx:subcircuit-codegen-annotations",
   ":circuitx:subcircuit-test",
   ":circuitx:tracing",
+  ":circuitx:tracing-overlays",
   ":samples:bottom-navigation",
   ":samples:bottom-navigation:androidApp",
   ":samples:counter",

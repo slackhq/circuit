@@ -5,12 +5,15 @@ package com.slack.circuit.subcircuit
 import androidx.compose.foundation.background
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.TextStyle
+import com.slack.circuit.foundation.InstrumentedContent
+import com.slack.circuit.runtime.InternalCircuitApi
 
 /**
  * Renders a SubCircuit screen by automatically resolving and connecting its [SubPresenter] and
@@ -82,6 +85,7 @@ public fun <OuterEvent : SubCircuitOuterEvent> SubCircuitContent(
  * @see SubPresenter
  * @see SubScreen
  */
+@OptIn(InternalCircuitApi::class)
 @Composable
 public fun <OuterEvent : SubCircuitOuterEvent, State : SubCircuitUiState> SubCircuitContent(
   screen: SubScreen<OuterEvent>,
@@ -92,8 +96,16 @@ public fun <OuterEvent : SubCircuitOuterEvent, State : SubCircuitUiState> SubCir
   contentKey: Any? = screen,
 ) {
   key(contentKey) {
-    val state = presenter.present(outerEventSink)
-    ui.Content(state, modifier)
+    // Reports to the tracers of the local Circuit, if there is one with a tracer.
+    InstrumentedContent(screen) { listener ->
+      listener.onBeforePresent()
+      val state = presenter.present(outerEventSink)
+      listener.onAfterPresent()
+      SideEffect { listener.onState(state) }
+      listener.onBeforeContent()
+      ui.Content(state, modifier)
+      listener.onAfterContent()
+    }
   }
 }
 

@@ -47,6 +47,11 @@ import kotlinx.coroutines.flow.asStateFlow
  * @param maxEvents the number of events that [snapshot] keeps. Older events are applied to
  *   [RouteTrace.initial] and dropped.
  * @param screenPolicy decides the label of each screen.
+ * @param includeContent returns whether to record content that no `CircuitContent` shows. It gets
+ *   an overlay, the `SubScreen` of a SubCircuit, or what identifies a presenter that another
+ *   presenter runs: its screen, its name, or the presenter. Content that is left out adds nothing
+ *   to the tree or the history, and the content inside it is nested in what contains it. The tracer
+ *   leaves out content for which this function throws.
  * @param clock gives [RouteTrace.startEpochMillis]. The tracer reads it once, when it is created.
  * @param timeSource measures the time of each event. A test can pass a fake [clock] and
  *   [timeSource] to get the same times in every run.
@@ -55,13 +60,14 @@ import kotlinx.coroutines.flow.asStateFlow
 public class RouteTracer(
   maxEvents: Int = 200,
   screenPolicy: RouteScreenPolicy = RouteScreenPolicy.ClassNames,
+  includeContent: (Any) -> Boolean = { true },
   clock: Clock = Clock.System,
   timeSource: TimeSource = TimeSource.Monotonic,
 ) {
   internal val recorder = RouteRecorder(maxEvents, screenPolicy, clock, timeSource)
 
   /** Receives reports from Circuit. [addRouteTracer] installs it. */
-  internal val capture = RouteCapture(recorder)
+  internal val capture = RouteCapture(recorder, includeContent)
 
   /**
    * The live route tree. It always holds the state of the last applied composition. A collector
@@ -113,8 +119,10 @@ public fun Circuit.Builder.addRouteTracer(tracer: RouteTracer): Circuit.Builder 
  * [NavStackObserver], because the lifetime of content does not show what a stack holds.
  */
 @OptIn(InternalCircuitApi::class, ExperimentalCircuitApi::class)
-internal class RouteCapture(private val recorder: RouteRecorder) :
-  NavStackObserver, CircuitInstrumentation {
+internal class RouteCapture(
+  private val recorder: RouteRecorder,
+  private val includeContent: (Any) -> Boolean,
+) : NavStackObserver, CircuitInstrumentation {
 
   override fun onNavStackChanged(
     host: NavStackHost,
@@ -150,12 +158,24 @@ internal class RouteCapture(private val recorder: RouteRecorder) :
   }
 
   override fun createForContent(source: Any, context: CircuitContext): EventListener =
-    listen(recorder.stageContent(source, context.parent?.nearestToken()), context)
+    if (includes(source)) {
+      listen(recorder.stageContent(source, context.parent?.nearestToken()), context)
+    } else {
+      // The context gets no token, so nested content finds the one of an outer context.
+      EventListener.NONE
+    }
 
   override fun createForPresenter(source: Any, parent: CircuitContext?): EventListener =
-    TokenListener(recorder, recorder.stageContent(source, parent?.nearestToken()))
+    if (includes(source)) {
+      TokenListener(recorder, recorder.stageContent(source, parent?.nearestToken()))
+    } else {
+      EventListener.NONE
+    }
 
   override suspend fun <Result> traceShow(source: Any, show: suspend () -> Result): Result {
+    if (!includes(source)) {
+      return show()
+    }
     recorder.markContent("show", source)
     try {
       return show()
@@ -163,6 +183,14 @@ internal class RouteCapture(private val recorder: RouteRecorder) :
       recorder.markContent("close", source)
     }
   }
+
+  /** Diagnostics must not crash the app, so content is left out when [includeContent] throws. */
+  private fun includes(source: Any): Boolean =
+    try {
+      includeContent(source)
+    } catch (_: Exception) {
+      false
+    }
 
   /** Returns the listener for [token], and lets content nested in [context] find it. */
   private fun listen(token: ContentToken, context: CircuitContext): EventListener {

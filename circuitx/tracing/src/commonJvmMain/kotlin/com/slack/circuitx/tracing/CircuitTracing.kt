@@ -48,6 +48,10 @@ import kotlinx.coroutines.withContext
  *   user data, because it is called for every screen and its result is written to the trace. The
  *   default is the class name without its package, such as `Home.Detail` for a nested class. A
  *   minified build needs keep rules or a custom function to produce readable names.
+ * @param includeContent Returns whether to record content that no `CircuitContent` shows. It gets
+ *   an overlay, the `SubScreen` of a SubCircuit, or what identifies a presenter that another
+ *   presenter runs: its screen, its name, or the presenter. It is called when that content starts,
+ *   and also when an overlay is shown. Screens inside content that is left out are still recorded.
  * @param nanoTime Returns a monotonic time in nanoseconds. It limits how long after a navigation or
  *   a show call the content can still link to it. Tests can pass a fake clock. The timestamps of
  *   events come from the tracer.
@@ -57,6 +61,7 @@ import kotlinx.coroutines.withContext
 public class CircuitTracing(
   private val tracer: () -> Tracer = { Tracer.global },
   private val screenName: (Screen) -> String = DefaultScreenName,
+  private val includeContent: (Any) -> Boolean = { true },
   private val nanoTime: () -> Long = System::nanoTime,
 ) : EventListener.Factory, CircuitInstrumentation {
 
@@ -96,6 +101,9 @@ public class CircuitTracing(
 
   @InternalCircuitApi
   override fun createForContent(source: Any, context: CircuitContext): EventListener {
+    if (!includeContent(source)) {
+      return EventListener.NONE
+    }
     val token = openShows[source]
     context.putTag(token?.let { ShowFlow(it, nanoTime()) })
     return TracingEventListener(tracing = this, source, flowToken = token)
@@ -103,7 +111,11 @@ public class CircuitTracing(
 
   @InternalCircuitApi
   override fun createForPresenter(source: Any, parent: CircuitContext?): EventListener =
-    TracingEventListener(tracing = this, source, flowToken = null)
+    if (includeContent(source)) {
+      TracingEventListener(tracing = this, source, flowToken = null)
+    } else {
+      EventListener.NONE
+    }
 
   /**
    * Records [show] as a coroutine section. The section closes when [show] suspends and opens again
@@ -116,7 +128,7 @@ public class CircuitTracing(
   @OptIn(DelicateTracingApi::class)
   override suspend fun <Result> traceShow(source: Any, show: suspend () -> Result): Result {
     val tracer = currentTracer
-    if (!tracer.isCategoryEnabled(CATEGORY)) {
+    if (!tracer.isCategoryEnabled(CATEGORY) || !includeContent(source)) {
       return show()
     }
     val section =

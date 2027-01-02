@@ -44,7 +44,7 @@ public abstract interface class com/slack/circuit/subcircuit/SubCircuitOuterEven
 public abstract interface class com/slack/circuit/subcircuit/SubCircuitUiEvent {
 }
 
-public abstract interface class com/slack/circuit/subcircuit/SubCircuitUiState {
+public abstract interface class com/slack/circuit/subcircuit/SubCircuitUiState : com/slack/circuit/runtime/CircuitUiState {
 }
 
 public abstract interface class com/slack/circuit/subcircuit/SubPresenter {

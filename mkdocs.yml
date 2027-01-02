@@ -137,6 +137,7 @@ nav:
       - 'Gesture Navigation': circuitx/gesture-navigation.md
       - 'Navigation': circuitx/navigation.md
       - 'Overlays': circuitx/overlays.md
+      - 'Route Tracer': circuitx/route-tracer.md
       - 'SubCircuit': circuitx/subcircuit.md
       - 'Tracing': circuitx/tracing.md
   - 'Change Log': changelog.md

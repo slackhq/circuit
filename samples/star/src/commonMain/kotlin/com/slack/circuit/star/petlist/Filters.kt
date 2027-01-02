@@ -3,11 +3,10 @@
 package com.slack.circuit.star.petlist
 
 import androidx.compose.ui.graphics.Color
-import com.slack.circuit.internal.runtime.Parcelable
-import com.slack.circuit.internal.runtime.Parcelize
 import com.slack.circuit.overlay.OverlayHost
 import com.slack.circuit.star.db.Gender
 import com.slack.circuit.star.db.Size
+import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.Serializable
 
 @Parcelize
@@ -15,7 +14,7 @@ import kotlinx.serialization.Serializable
 class Filters(
   val genders: Set<Gender> = Gender.entries.toSet(),
   val sizes: Set<Size> = Size.entries.toSet(),
-) : Parcelable
+)
 
 /** Indirection for showing filters in the pet list screen. */
 expect suspend fun OverlayHost.updateFilters(

@@ -38,6 +38,21 @@ class CircuitSaverAndroidTest {
   @get:Rule val composeTestRule = createComposeRule()
 
   @Test
+  fun commonParcelizedValuesRoundTripThroughBundle() {
+    val result = TestValuePopResult("result")
+    val restored =
+      roundTrip(
+        Bundle().apply {
+          putParcelable("screen", TestScreen)
+          putParcelable("result", result)
+        }
+      )
+
+    assertSame(TestScreen, restored.parcelable<TestScreen>("screen"))
+    assertEquals(result, restored.parcelable<TestValuePopResult>("result"))
+  }
+
+  @Test
   fun parcelableScreenAndPopResultRoundTripThroughBundle() {
     val screen = TestParcelableScreen("screen")
     val result = TestParcelablePopResult(42)

@@ -15,6 +15,9 @@ plugins {
   id("circuit.publish")
 }
 
+@OptIn(ExperimentalKotlinGradlePluginApi::class)
+parcelize { implicitlyAddParcelableSupertype.set(true) }
+
 kotlin {
   // region KMP Targets
   android {
@@ -151,13 +154,6 @@ tasks
         "-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi",
         "-opt-in=com.slack.circuit.runtime.ExperimentalCircuitApi",
       )
-
-      if (name == "compileAndroidHostTest" || name == "compileAndroidDeviceTest") {
-        freeCompilerArgs.addAll(
-          "-P",
-          "plugin:org.jetbrains.kotlin.parcelize:additionalAnnotation=com.slack.circuit.internal.runtime.Parcelize",
-        )
-      }
     }
   }
 

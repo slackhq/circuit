@@ -61,7 +61,6 @@ apiValidation {
       "coil-rule",
       "counter",
       "inbox",
-      "internal-runtime",
       "internal-test-utils",
       "interop",
       "kotlin-inject",

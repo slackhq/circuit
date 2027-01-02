@@ -20,17 +20,16 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.slack.circuit.foundation.Circuit
-import com.slack.circuit.internal.runtime.Parcelize
 import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.CircuitUiState
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.Navigator.StateOptions
 import com.slack.circuit.runtime.presenter.Presenter
-import com.slack.circuit.runtime.screen.ParcelablePopResult
-import com.slack.circuit.runtime.screen.ParcelableScreen
+import com.slack.circuit.runtime.screen.PopResult
 import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.runtime.ui.ui
 import kotlin.reflect.KClass
+import kotlinx.parcelize.Parcelize
 
 object TestContentTags {
   const val TAG_ROOT = "root"
@@ -64,7 +63,7 @@ fun createTestCircuit(
     .addUiFactory { _, _ -> ui<TestState> { state, modifier -> TestContent(state, modifier) } }
     .build()
 
-sealed class TestScreen(val label: String) : ParcelableScreen {
+sealed class TestScreen(val label: String) : Screen {
   @Parcelize data object ScreenA : TestScreen("A")
 
   @Parcelize data object ScreenB : TestScreen("B")
@@ -76,7 +75,7 @@ sealed class TestScreen(val label: String) : ParcelableScreen {
   @Parcelize data object RootBeta : TestScreen("Root Beta")
 }
 
-sealed class TestPopResult : ParcelablePopResult {
+sealed class TestPopResult : PopResult {
 
   @Parcelize data object PopResultA : TestPopResult()
 

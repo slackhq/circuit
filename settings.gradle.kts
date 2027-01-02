@@ -252,7 +252,6 @@ include(
   ":samples:tacos",
   ":samples:tutorial",
   ":samples:tutorial:androidApp",
-  ":internal-runtime",
   ":internal-test-utils",
 )
 

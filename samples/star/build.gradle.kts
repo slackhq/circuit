@@ -6,7 +6,6 @@ import com.google.devtools.ksp.gradle.KspAATask
 import dev.zacsweers.metro.gradle.ExperimentalMetroGradleApi
 import java.util.Locale
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
-import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 
 plugins {
   alias(libs.plugins.kotlin.multiplatform)
@@ -22,6 +21,9 @@ plugins {
   alias(libs.plugins.metro)
   id("circuit.base")
 }
+
+@OptIn(ExperimentalKotlinGradlePluginApi::class)
+parcelize { implicitlyAddParcelableSupertype.set(true) }
 
 kotlin {
   jvm()
@@ -80,7 +82,6 @@ kotlin {
         implementation(projects.circuitx.gestureNavigation)
         implementation(projects.circuitx.navigation)
         implementation(projects.circuitx.overlays)
-        implementation(projects.internalRuntime)
         implementation(libs.eithernet)
       }
     }
@@ -182,21 +183,6 @@ kotlin {
           "kotlinx.coroutines.ExperimentalCoroutinesApi",
         )
         freeCompilerArgs.add("-Xexpect-actual-classes")
-      }
-    }
-  }
-
-  targets.configureEach {
-    if (platformType == KotlinPlatformType.androidJvm) {
-      compilations.configureEach {
-        compileTaskProvider.configure {
-          compilerOptions {
-            freeCompilerArgs.addAll(
-              "-P",
-              "plugin:org.jetbrains.kotlin.parcelize:additionalAnnotation=com.slack.circuit.internal.runtime.Parcelize",
-            )
-          }
-        }
       }
     }
   }

@@ -4,7 +4,10 @@ package com.slack.circuit.foundation
 
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.CircuitUiState
+import com.slack.circuit.runtime.InternalCircuitApi
 import com.slack.circuit.runtime.Navigator
+import com.slack.circuit.runtime.navigation.NavStack
+import com.slack.circuit.runtime.navigation.NavStackList
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.runtime.ui.Ui
@@ -38,8 +41,29 @@ private fun EventListener.Factory.flatten(): List<EventListener.Factory> {
  *
  * [factories] has at least two entries and no entry is a [CompositeEventListenerFactory].
  */
+@OptIn(InternalCircuitApi::class)
 internal class CompositeEventListenerFactory(val factories: List<EventListener.Factory>) :
-  EventListener.Factory {
+  EventListener.Factory, NavStackObserver {
+
+  /** The factories that also observe navigation state, in the order they were added. */
+  private val observers = factories.filterIsInstance<NavStackObserver>()
+
+  override fun onNavStackChanged(
+    host: NavStackHost,
+    parent: CircuitContext?,
+    navStack: NavStackList<out NavStack.Record>?,
+  ) {
+    for (observer in observers) {
+      observer.onNavStackChanged(host, parent, navStack)
+    }
+  }
+
+  override fun onNavStackDisposed(host: NavStackHost) {
+    for (observer in observers.asReversed()) {
+      observer.onNavStackDisposed(host)
+    }
+  }
+
   override fun create(screen: Screen, context: CircuitContext): EventListener {
     // A factory returns NONE to opt out of a screen, so those listeners need no calls.
     val listeners =
@@ -77,6 +101,9 @@ internal class CompositeEventListener(private val listeners: List<EventListener>
   }
 
   override fun start() = inOrder { it.start() }
+
+  @OptIn(InternalCircuitApi::class)
+  override fun onEnterComposition() = inOrder { it.onEnterComposition() }
 
   override fun onBeforeCreatePresenter(
     screen: Screen,

@@ -14,6 +14,10 @@ Unreleased
 
 - **circuitx-adaptive:** Add `minSplitWidth` to `rememberPaneNavigation`, `rememberPaneWindow`, and `PaneWindow`, so a window narrower than 840dp can split into two panes. For example, `rememberPaneNavigation(navigator, minSplitWidth = 700.dp)` splits an iPad mini in portrait.
 
+### Fixed
+
+- **circuit-foundation:** Call `EventListener.dispose()` when the composition that created the listener is abandoned, such as when a presenter throws in its first composition. The listener was never disposed in that case.
+
 ### Changed
 
 - Update to Kotlin `2.5.0`.

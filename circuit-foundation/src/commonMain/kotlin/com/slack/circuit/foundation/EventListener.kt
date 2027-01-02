@@ -5,6 +5,7 @@ package com.slack.circuit.foundation
 import androidx.compose.runtime.Stable
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.CircuitUiState
+import com.slack.circuit.runtime.InternalCircuitApi
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.screen.Screen
@@ -104,6 +105,16 @@ public interface EventListener {
 
   /** Called once before doing any processing for the requested circuit. */
   public fun start() {}
+
+  /**
+   * Called once, when the composition that created this listener is applied. [dispose] follows when
+   * the content leaves the composition.
+   *
+   * [start] and the create callbacks run during composition, before this call. A listener whose
+   * composition is abandoned, such as when a presenter throws, never gets this call and still gets
+   * [dispose].
+   */
+  @InternalCircuitApi public fun onEnterComposition() {}
 
   /**
    * Called once when this [EventListener] should be disposed and the corresponding circuit is
